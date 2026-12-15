@@ -1,10 +1,8 @@
 # Local inputs and generated results
 /data/**/*
 !/data/**/
-!/data/**/.gitkeep
-/outputs/**/*
-!/outputs/**/
-!/outputs/**/.gitkeep
+!/data/raw/*/.gitkeep
+/outputs/
 /docs/assignment/*
 !/docs/assignment/.gitkeep
 /Data Scientist Task.pdf
