@@ -51,6 +51,44 @@
 - **Benchmarks.** Compare against league home/draw/away frequencies and Elo.
   Use three-outcome log loss as the primary measure and check calibration.
 
+### Evidence for the starting model
+
+The [2024–25 EDA](../../notebooks/02_exploratory_analysis.ipynb) covers 1,003 fixtures.
+
+- **Scoring.** Variance-to-mean ratios range from 0.94 to 1.13 by season and
+  venue. Keep the Poisson baseline in D004. Independent league-average rates
+  predict about 46 goalless draws and 109 draws at 1–1. We observed 63 and 98.
+  Check both scorelines in posterior predictive simulations after accounting
+  for team strength, along with overall draw frequency and high scores.
+- **Venue.** Home margins averaged +0.32 and +0.28 goals per match in 2024
+  and 2025. Non-penalty xG margins were +0.33 and +0.25. The correlation
+  between seasons in clubs' home minus away goal differential per match
+  was −0.03 across 29 returning clubs. Start with one league home effect.
+- **Sporting KC.** Non-penalty xG created held near 1.05 per match as
+  fewer shots offset higher chance quality. Non-penalty xG allowed rose
+  from 1.45 to 1.70. Check whether this defensive decline persists after
+  adjusting for opponents and venue.
+
+### Persistence and feature selection
+
+Sections 4–6 compare 59 club-seasons. These correlations inform the experiments
+in D005. Use walk-forward forecast scores to select models.
+
+- **Goals and chances.** First-half goal difference correlated 0.51 with
+  second-half goal difference, versus 0.42 for non-penalty xG difference.
+  The ordering reversed between seasons. The paired 95% club bootstrap range
+  for the difference in correlations (npxG minus goals) was −0.33 to +0.14.
+  Test whether npxG adds information alongside goals. Defer a separate scoring
+  gap feature given weak repeatability (r = 0.06) and the inclusion of penalties
+  and own goals in official scores.
+- **Recency.** Goal difference over the last 5, 10 and 17 matches correlated
+  0.31, 0.37 and 0.43 with goal difference in matches 18–22. Retain longer
+  history in the baseline. One cutoff per club-season cannot identify a decay rate.
+- **Offseason.** Among 29 returning clubs, goal difference correlated 0.16
+  across the offseason and 0.49 across the halves of 2025. Consider partial
+  regression toward league average at season boundaries. Only one offseason
+  is available for development.
+
 ### Audit evidence
 
 - All eight candidate keys are complete and unique. The 1,513 regular-season

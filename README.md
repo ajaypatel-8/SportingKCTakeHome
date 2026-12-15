@@ -46,6 +46,14 @@ and review the counts before exporting. The last cell writes `data_inventory.csv
 `missingness_summary.csv` and `integrity_checks.csv` under `outputs/tables/`.
 The audit uses all seasons for integrity checks only. Reserve 2026 for final evaluation.
 
+Follow with [01b · Missing values](notebooks/01b_missing_values.ipynb) and
+[02 · Exploratory analysis](notebooks/02_exploratory_analysis.ipynb). Run 02 in order
+with a fresh kernel. Expect 1,003 fixtures and 2,006 team observations from 2024–25.
+Sections 4–6 compare early and late performance, recent form and the offseason
+transition. The final cell saves `data/processed/team_matches_2024_2025.parquet`,
+14 tables in `outputs/tables/eda/` and seven charts in `outputs/figures/eda/`. These are
+post-match observations. Use only earlier dates for prediction features.
+
 - Number notebooks in `notebooks/` in reading order. Clear outputs before committing.
 - Put reusable data, feature, model, evaluation and visualization code in
   `src/team_strength/`. Use snake_case names and run entry points with
@@ -54,4 +62,4 @@ The audit uses all seasons for integrity checks only. Reserve 2026 for final eva
   `data/processed/` respectively.
 - Save figures, tables, models, predictions and diagnostics in their matching
   `outputs/` subdirectories. Keep final submission materials in `presentation/`.
-- Use `uv run ruff check .` for linting and `uv run pytest` once tests are added to `tests/`.
+- Use `uv run ruff check .` for linting and `uv run pytest` for tests.

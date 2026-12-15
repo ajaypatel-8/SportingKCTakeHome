@@ -17,9 +17,12 @@ KEYS = {
 }
 
 
-def load_tables() -> dict[str, pd.DataFrame]:
+def load_tables(*names: str) -> dict[str, pd.DataFrame]:
+    """Read selected tables, or all eight when called without arguments."""
     tables = {}
-    for name in KEYS:
+    for name in names or KEYS:
+        if name not in KEYS:
+            raise KeyError(f"Unknown table {name}")
         folder = paths.STATSBOMB if name.startswith("sb_") else paths.SKILLCORNER
         path = folder / f"{name}.csv"
         if not path.is_file():

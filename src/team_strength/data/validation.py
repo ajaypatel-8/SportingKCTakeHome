@@ -41,6 +41,7 @@ def fixture_sides(matches):
         frame = matches[["match_id", "competition_id", "season_id", "season_name",
                          "competition_stage", "match_date"]].copy()
         frame["team_id"] = matches[f"{team}_team_id"]
+        frame["side"] = team
         frame["opponent_team_id"] = matches[f"{opponent}_team_id"]
         frame["score"] = matches[f"{team}_score"]
         frame["against"] = matches[f"{opponent}_score"]
