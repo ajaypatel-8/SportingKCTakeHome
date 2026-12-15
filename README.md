@@ -41,6 +41,11 @@ matches = paths.STATSBOMB / "sb_matches.csv"
 
 ## Workflow
 
+Start with [01 · Data audit](notebooks/01_data_audit.ipynb). Run the cells in order
+and review the counts before exporting. The last cell writes `data_inventory.csv`,
+`missingness_summary.csv` and `integrity_checks.csv` under `outputs/tables/`.
+The audit uses all seasons for integrity checks only. Reserve 2026 for final evaluation.
+
 - Number notebooks in `notebooks/` in reading order. Clear outputs before committing.
 - Put reusable data, feature, model, evaluation and visualization code in
   `src/team_strength/`. Use snake_case names and run entry points with
