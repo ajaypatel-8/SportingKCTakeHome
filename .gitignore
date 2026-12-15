@@ -1,0 +1,27 @@
+# Local inputs and generated results
+/data/**/*
+!/data/**/
+!/data/**/.gitkeep
+/outputs/**/*
+!/outputs/**/
+!/outputs/**/.gitkeep
+/docs/assignment/*
+!/docs/assignment/.gitkeep
+/Data Scientist Task.pdf
+/sb_*.csv
+/sk_*.csv
+
+.venv/
+.env
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+.vscode/
+.idea/
+*.swp

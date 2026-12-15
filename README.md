@@ -1,0 +1,48 @@
+# MLS team strength
+
+Estimate attack and defense against league-average opposition at a neutral venue.
+Report strength in goals per match and evaluate forecasts on future MLS matches.
+
+## Environment
+
+Run these commands from the repository root with uv installed.
+
+```sh
+uv sync --locked
+uv run jupyter lab
+```
+
+The lockfile pins the Python 3.12 environment's dependencies. For an editor, select
+the interpreter in `.venv`. Use `uv add` to change dependencies and commit both
+`pyproject.toml` and `uv.lock`.
+
+## Local data
+
+Keep the supplied 2024–2026 CSVs unchanged. Git excludes data and generated outputs.
+
+| Directory | Files |
+| --- | --- |
+| `data/raw/statsbomb/` | `sb_matches.csv`, `sb_lineups.csv`, `sb_team_match.csv`, `sb_team_season.csv`, `sb_player_match.csv`, `sb_player_season.csv` |
+| `data/raw/skillcorner/` | `sk_players.csv`, `sk_player_physical_season.csv` |
+| `docs/assignment/` | Optional local copy of the task PDF |
+
+Access files from any notebook or script using the editable package.
+
+```python
+from team_strength import paths
+
+matches = paths.STATSBOMB / "sb_matches.csv"
+```
+
+## Workflow
+
+- Number notebooks in `notebooks/` in reading order. Clear outputs before committing.
+- Put reusable data, feature, model, evaluation and visualization code in
+  `src/team_strength/`. Use snake_case names and run entry points with
+  `uv run python scripts/<name>.py` as they are added.
+- Write intermediate and analysis-ready Parquet files to `data/interim/` and
+  `data/processed/` respectively.
+- Save figures, tables, models, predictions and diagnostics in their matching
+  `outputs/` subdirectories. Keep final submission materials in `presentation/`.
+- Keep research notes in `docs/research/` and modeling decisions in `docs/decisions/`.
+- Use `uv run ruff check .` for linting and `uv run pytest` once tests are added to `tests/`.
