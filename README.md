@@ -3,6 +3,8 @@
 Estimate attack and defense against league-average opposition at a neutral venue.
 Report strength in goals per match and evaluate forecasts on future MLS matches.
 
+[Literature review](docs/research/literature_review.md) · [Decision log](docs/decisions/decision_log.md)
+
 ## Environment
 
 From the repository root, create or update the environment with uv.
@@ -47,5 +49,4 @@ matches = paths.STATSBOMB / "sb_matches.csv"
   `data/processed/` respectively.
 - Save figures, tables, models, predictions and diagnostics in their matching
   `outputs/` subdirectories. Keep final submission materials in `presentation/`.
-- Keep research notes in `docs/research/` and modeling decisions in `docs/decisions/`.
 - Use `uv run ruff check .` for linting and `uv run pytest` once tests are added to `tests/`.

@@ -1,0 +1,43 @@
+# What should inform an MLS team rating?
+
+The starting point is a team model that estimates attack and defense. The main
+question for Sporting KC is how much a forecast improves once we know who starts.
+
+## Estimating strength
+
+[Baio & Blangiardo (2010)](https://doi.org/10.1080/02664760802684177) estimate
+attack and defense hierarchically. Teams with little evidence borrow information
+from the league. That helps with expansion teams, but can pull unusually strong
+or weak teams too close to average. Check whether simulated seasons reproduce
+the spread in team goal differences.
+
+[Dixon & Coles (1997)](https://doi.org/10.1111/1467-9876.00065) adjust the
+probabilities of 0–0, 1–0, 0–1 and 1–1 results and give recent matches more
+weight. Check those four scorelines against the initial Poisson forecasts
+before adding a correction.
+
+[Ridall, Titman & Pettitt (2025)](https://doi.org/10.1093/jrsssc/qlae075)
+update attacking and defensive strength as matches arrive. Their Premier League
+results motivate comparing a dynamic model with a simpler model that discounts
+older matches. A five-game losing streak alone tells us little about how quickly
+to revise a rating.
+
+## Do chances and personnel improve forecasts?
+
+[Mead, O’Hare & McMenemy (2023)](https://doi.org/10.1371/journal.pone.0282295)
+found that expected goals (xG) often predicted future performance better than
+goals or shots. Their classifiers never selected a draw as the most likely
+result. For MLS, evaluate the probabilities assigned to all three outcomes
+when adding historical non-penalty xG created and conceded.
+
+[Arntzen & Hvattum (2021)](https://www.statmod.org/smij/Vol21/Iss5/Arntzen/Abstract.html)
+found that combining team Elo and starter ratings improved forecasts over either
+alone. Their [player ratings](https://www.statmod.org/smij/Vol21/Iss5/Arntzen/Supplement.pdf)
+used goal differences during periods with unchanged personnel, adjusting for
+teammates and opponents.
+
+Our simpler candidate is the difference between the confirmed starters and the
+team’s usual selections, rated using prior matches. [StatsBomb’s On-Ball Value](https://blogarchive.statsbomb.com/news/introducing-on-ball-value-obv/)
+measures actions on the ball and misses contributions such as off-ball runs.
+Whether this measure adds predictive value in MLS remains open. A forecast
+change under an alternative lineup cannot establish the causal effect of a swap.
