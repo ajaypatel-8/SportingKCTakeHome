@@ -5,15 +5,18 @@ Report strength in goals per match and evaluate forecasts on future MLS matches.
 
 ## Environment
 
-Run these commands from the repository root with uv installed.
+From the repository root, create or update the environment with uv.
 
 ```sh
 uv sync --locked
-uv run jupyter lab
 ```
 
-The lockfile pins the Python 3.12 environment's dependencies. For an editor, select
-the interpreter in `.venv`. Use `uv add` to change dependencies and commit both
+Open the repository in VS Code with the Python and Jupyter extensions installed.
+Open or create an `.ipynb` file in `notebooks/`, choose **Select Kernel**, then
+choose the Python environment at `.venv/bin/python`. The project includes `ipykernel`.
+
+The lockfile pins the Python 3.12 environment's dependencies.
+Use `uv add` to change dependencies and commit both
 `pyproject.toml` and `uv.lock`.
 
 ## Local data
