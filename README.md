@@ -4,7 +4,11 @@ How many goals would a team score and concede against an average MLS opponent
 at a neutral venue? We use the expected margin to compare clubs and evaluate
 the model through forecasts of future matches. Sporting Kansas City is the case study.
 
-[Decision log](docs/decisions/decision_log.md) · [Literature review](docs/research/literature_review.md)
+[Decision log](docs/decisions/decision_log.md) · [Literature review](docs/research/literature_review.md) · [Club workflow and dashboard concept](docs/club_workflow.md)
+
+The current analysis covers data quality and performance trends. The planned
+model will estimate team strength with uncertainty and test whether confirmed
+starting lineups improve forecasts beyond the team rating.
 
 ## Reproduce the analysis
 

@@ -1,7 +1,7 @@
 # What should inform an MLS team rating?
 
-The starting point is a team model that estimates attack and defense. The main
-question for Sporting KC is how much a forecast improves once we know who starts.
+Estimate attack and defense on a common schedule, then test whether historical
+chances and confirmed starters improve forecasts for Sporting KC and its opponents.
 
 ## Estimating strength
 
@@ -36,7 +36,12 @@ alone. Their [player ratings](https://www.statmod.org/smij/Vol21/Iss5/Arntzen/Su
 used goal differences during periods with unchanged personnel, adjusting for
 teammates and opponents.
 
-Our simpler candidate is the difference between the confirmed starters and the
+[Górecki, Grzelak & Dyczkowski (2026)](https://doi.org/10.1016/j.eswa.2026.131862)
+compare measures including xG and OBV in a Bayesian team strength model for
+the Polish league. For MLS, separate the value of historical team performance
+from the extra information available when the starting lineups arrive.
+
+Our personnel candidate is the difference between the confirmed starters and the
 team’s usual selections, rated using prior matches. [StatsBomb’s On-Ball Value](https://blogarchive.statsbomb.com/news/introducing-on-ball-value-obv/)
 measures actions on the ball and misses contributions such as off-ball runs.
 Whether this measure adds predictive value in MLS remains open. A forecast

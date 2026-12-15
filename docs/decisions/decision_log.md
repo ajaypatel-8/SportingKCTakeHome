@@ -46,10 +46,27 @@
   excluding those minutes. Keep players without any observed history at the
   position prior.
 
+- **D011 · Personnel.** Test how much knowing both starting XIs adds to the
+  team forecast. Keep the neutral rating anchored to each club’s usual
+  personnel. Compare the same fixtures with and without the lineup adjustment.
+  Record coverage and retain the team forecast when lineups are incomplete.
+  Treat changes under hypothetical selections as scenarios, without attributing
+  a causal effect to a player.
+- **D012 · Club use.** Show ratings with uncertainty alongside match forecasts.
+  Preserve the original forecast when a lineup update arrives. The
+  [club workflow](../club_workflow.md) sketches how staff could use both.
+
 ### Proposed for review before modeling
 
 - **Benchmarks.** Compare against league home/draw/away frequencies and Elo.
   Use three-outcome log loss as the primary measure and check calibration.
+- **Rating checks.** Group future results by pre-match strength differences
+  within venue groups. Check whether larger advantages translate into larger
+  observed margins. Compare clubs using paired posterior draws.
+- **Sporting KC case.** From the first to last 17 matches of 2025, goal
+  difference fell from −0.29 to −1.12 per match while non-penalty xG difference
+  stayed near −0.65. Investigate how much the assessment changes after
+  accounting for opponents, venue and uncertainty.
 
 ### Evidence for the starting model
 

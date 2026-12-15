@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 630" width="960" height="630" role="img" aria-labelledby="title desc">
+  <title id="title">Sporting Kansas City | Team review concept</title>
+  <desc id="desc">Example neutral rating of minus 0.35 goals. Observed 2025 goal difference fell from minus 0.29 to minus 1.12, while non-penalty expected goal difference barely changed. In a fictional fixture, the home win forecast falls from 42 to 37 percent after lineup announcements.</desc>
+  <style>
+    text { font-family: Arial, sans-serif; fill: #14324b; font-size: 16px }
+    .title { font-size: 27px; font-weight: bold }
+    .heading { font-size: 20px; font-weight: bold }
+    .tag { font-size: 12px; letter-spacing: 1.4px; font-weight: bold; fill: #356781 }
+    .small { font-size: 14px; fill: #456079 }
+    .number { font-size: 32px; font-weight: bold }
+    .light { fill: #fff }
+    .win { fill: #12567c }
+    .draw { fill: #b8dced }
+    .loss { fill: #e8b476 }
+  </style>
+  <rect width="960" height="630" fill="#eef3f7"/>
+  <rect width="960" height="78" fill="#102e46"/>
+  <text x="32" y="49" class="title light">Sporting Kansas City</text>
+  <text x="928" y="45" class="tag light" text-anchor="end">TEAM REVIEW  /  DESIGN PREVIEW</text>
+
+  <rect x="24" y="100" width="414" height="252" rx="12" fill="white"/>
+  <text x="48" y="132" class="tag">NEUTRAL VENUE  /  ILLUSTRATIVE</text>
+  <text x="48" y="166" class="heading">Against an average MLS team</text>
+  <text x="48" y="211" class="number">−0.35</text>
+  <text x="155" y="207" class="small">goals per match</text>
+  <text x="48" y="237">1.15 scored  ·  1.50 allowed</text>
+  <!-- Scale from -1 to +1, with 180 pixels per goal. -->
+  <path d="M51 270H411" stroke="#cbdae3" stroke-width="3"/>
+  <path d="M231 253V284" stroke="#527287" stroke-dasharray="3 3"/>
+  <path d="M105 270H240 M105 263V277 M240 263V277" stroke="#12567c" stroke-width="4"/>
+  <circle cx="168" cy="270" r="7" fill="#12567c"/>
+  <g class="small" text-anchor="middle">
+    <text x="51" y="299" class="small">−1</text>
+    <text x="231" y="299" class="small">0</text>
+    <text x="411" y="299" class="small">+1</text>
+  </g>
+  <text x="48" y="331" class="small">90% credible interval from −0.70 to +0.05</text>
+
+  <rect x="454" y="100" width="482" height="252" rx="12" fill="white"/>
+  <text x="478" y="132" class="tag">2025 REGULAR SEASON  /  OBSERVED</text>
+  <text x="478" y="166" class="heading">Results fell as chance balance held</text>
+  <text x="478" y="194" class="small">Difference per match</text>
+  <circle cx="696" cy="189" r="5" fill="#fff" stroke="#12567c" stroke-width="2"/>
+  <text x="708" y="194" class="small">First 17</text>
+  <circle cx="806" cy="189" r="6" fill="#12567c"/>
+  <text x="818" y="194" class="small">Last 17</text>
+  <!-- Scale from -1.2 to zero, with 200 pixels per goal. -->
+  <path d="M634 211V304 M754 211V304 M874 211V304" stroke="#d7e3ec"/>
+  <text x="478" y="245">Goals</text>
+  <text x="478" y="294">Non-penalty xG</text>
+  <path d="M650 240H816 M744 289H746" stroke="#7eadc6" stroke-width="4"/>
+  <g fill="#fff" stroke="#12567c" stroke-width="2">
+    <circle cx="816" cy="240" r="6"/><circle cx="746" cy="289" r="7"/>
+  </g>
+  <g fill="#12567c"><circle cx="650" cy="240" r="6"/><circle cx="744" cy="289" r="4"/></g>
+  <g text-anchor="middle">
+    <text x="650" y="226" class="small">−1.12</text><text x="816" y="226" class="small">−0.29</text>
+    <text x="746" y="275" class="small">−0.64 to −0.65</text>
+    <text x="634" y="328" class="small">−1.2</text><text x="754" y="328" class="small">−0.6</text>
+    <text x="874" y="328" class="small">0</text>
+  </g>
+
+  <rect x="24" y="372" width="912" height="234" rx="12" fill="white"/>
+  <text x="48" y="404" class="tag">HOME FIXTURE  /  ILLUSTRATIVE</text>
+  <text x="48" y="437" class="heading">How did the forecast change when both lineups arrived?</text>
+  <text x="48" y="478">Typical lineups</text>
+  <text x="48" y="529">Confirmed XIs</text>
+  <g transform="translate(208 452)">
+    <rect width="294" height="40" class="win"/><rect x="294" width="189" height="40" class="draw"/>
+    <rect x="483" width="217" height="40" class="loss"/>
+    <rect y="51" width="259" height="40" class="win"/><rect x="259" y="51" width="196" height="40" class="draw"/>
+    <rect x="455" y="51" width="245" height="40" class="loss"/>
+    <g text-anchor="middle" font-weight="bold">
+      <text x="147" y="26" class="light">SKC win 42%</text><text x="388" y="26">Draw 27%</text><text x="591" y="26">Loss 31%</text>
+      <text x="129" y="77" class="light">SKC win 37%</text><text x="357" y="77">Draw 28%</text><text x="577" y="77">Loss 35%</text>
+    </g>
+  </g>
+  <text x="48" y="580" class="small">Win probability fell 5 percentage points. Both teams’ selections contribute to the revision.</text>
+</svg>
