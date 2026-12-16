@@ -5,10 +5,11 @@
 non-penalty expected goal difference barely moved. How much did the team
 actually change?
 
-I want to rate each club by its expected goal difference against an average
-MLS team at a neutral site. So far, I've built two benchmarks. On 510 matches
-in 2025, Elo beat league frequencies by 2.24% on log loss. M2 estimates
-attack and defense separately and puts uncertainty around each rating.
+I rate each club by its expected goal difference against an average MLS
+team at a neutral site. Across 510 matches in 2025, the Bayesian Poisson
+model and Elo were close on log loss (1.04841 vs. 1.04947). The Poisson
+model also estimates attack and defense separately and puts uncertainty
+around each rating.
 
 [Decisions](docs/decisions.md) · [Research notes](docs/research.md) · [How I'd use this at Sporting KC](docs/club_workflow.md)
 
@@ -42,6 +43,16 @@ After preparing the data, run `uv run python scripts/run_poisson.py`.
 Open [06 · Poisson fit](notebooks/06_poisson_fit.ipynb) to review diagnostics,
 replicated seasons and team ratings from `outputs/fit_2024/`. This fit uses
 2024 only. It doesn't measure how well M2 predicts future matches.
+
+### Validate M2 on 2025
+
+After the pipeline, run `uv run python scripts/validate_poisson.py`. This
+refits M2 on 97 dates. If interrupted, rerun the command to reuse completed
+dates in `outputs/poisson_2025/cache/`. The 2024 fit is optional.
+
+Open [07 · Walk-forward validation](notebooks/07_poisson_validation.ipynb)
+to check the daily fits, compare M2 with Elo and review low scores and
+rating gaps. Match forecasts are in `outputs/predictions/poisson_2025.csv`.
 
 ## Checks
 

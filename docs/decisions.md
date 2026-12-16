@@ -102,15 +102,58 @@ team score 20+. All ten observed statistics fell within their 90% predictive
 intervals, though the median replay had fewer 0–0 draws (23 vs. 30) and
 more 1–0 home wins (37 vs. 29).
 
+### How do I forecast a match with M2?
+
+The only pre-match inputs are the two clubs and who's at home, if anyone.
+I estimate attack and defense from official scores, giving every earlier
+match equal weight. Dates set the cutoff. Elo, xG and lineups don't enter M2.
+
+I [refit each morning](../notebooks/07_poisson_validation.ipynb) using the
+original priors and all earlier dates. For San Diego's debut I draw attack
+and defense from the league distributions learned so far. After that its
+own results contribute to the fit.
+
+For each posterior draw I use the Skellam distribution (the difference
+between two independent Poisson counts) to get home, draw and away
+probabilities. Then I average those probabilities over all 4,000 draws.
+This keeps uncertainty in the forecast and avoids cutting off high scores.
+
+### Did the ratings hold up in 2025?
+
+All 97 daily fits passed the diagnostic checks and took about 15 minutes
+of fitting time combined. I scored the same 510 matches for each model.
+
+| Model | Log loss | Brier score |
+| --- | ---: | ---: |
+| M0 · League frequencies | 1.07346 | 0.64955 |
+| M1 · Elo-Davidson | 1.04947 | 0.63121 |
+| M2 · Bayesian Poisson | 1.04841 | 0.63008 |
+
+I'd call M2 and Elo close. The mean paired log loss difference was −0.00106
+with an approximate standard error of 0.00379 when grouping by date.
+That calculation ignores dependence across dates and my Elo tuning.
+
+**The ratings separated teams.** I sorted matches by the home team's
+neutral rating minus the visitors' and split them into five groups of 102.
+Actual home margins rose steadily from −0.37 to +0.14, +0.37, +0.54 and +0.72.
+M2 expected 119 draws and saw 128. Scoreless draws accounted for most of
+the gap (25 expected, 33 observed). With 495 draw forecasts in the 20–30%
+bin, I have limited evidence about calibration outside that range.
+
+**Sporting KC** averaged a predicted margin of −0.26 in the first 17 games
+and −0.27 in the last 17, including venue and opponent. Actual margins
+fell from −0.29 to −1.12. Their non-penalty xG margin barely changed.
+I'll keep M2 as my benchmark and test whether giving recent matches more
+weight improves forecasts across MLS.
+
 ### What would I test next?
 
-1. **2025 validation.** Keep M2 unchanged for daily walk-forward forecasts.
-   Compare with Elo on the same 510 matches and see if the low-score
-   pattern persists before adjusting the model.
-2. **Recent form and chances.** Test one change at a time. In the
+1. **Recent form and chances.** Test one change at a time. In the
    [exploratory analysis](../notebooks/02_exploratory_analysis.ipynb), 17
    matches of goal difference tracked the next five better than the latest
    five did. Goals and non-penalty xG traded places across seasons.
+2. **Low scores.** Check whether a scoreline adjustment helps overall
+   forecasts. The 2024 excess of predicted 1–0 wins didn't repeat in 2025.
 3. **Lineups.** Compare the original forecast with a revision after both
    starting lineups are known. Use prior player data only. Fall back to the
    team forecast for incomplete lineups and report coverage. Keep hypothetical

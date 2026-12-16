@@ -1,0 +1,156 @@
+"""Daily expanding-window evaluation of the static attack and defense model."""
+
+from hashlib import sha256
+from pathlib import Path
+from time import perf_counter
+
+import numpy as np
+import pandas as pd
+from scipy.stats import skellam
+
+from team_strength.data.preparation import forecast_games
+from team_strength.models import poisson, poisson_fit
+from team_strength.validation import calibration_table, daily_splits, score_predictions
+
+LOW_SCORES = [(0, 0), (1, 0), (0, 1), (1, 1)]
+
+
+def predict_day(samples, schedule, seed):
+    """Integrate independent Poisson scores over paired posterior draws."""
+    rng = np.random.default_rng(seed)
+    mu, h = samples.mu.values, samples.h.values
+    effects = {}
+    for team in sorted(set(schedule.home_team_id) | set(schedule.away_team_id)):
+        if team in samples.indexes["team"]:
+            club = samples.sel(team=team)
+            effects[team] = club.attack.values, club.defense.values
+        else:
+            # A debutant has no match history. Draw from each sampled league distribution.
+            effects[team] = (
+                rng.normal(scale=samples.sigma_attack.values),
+                rng.normal(scale=samples.sigma_defense.values),
+            )
+
+    predictions = []
+    for game in schedule.itertuples(index=False):
+        ah, dh = effects[game.home_team_id]
+        aa, da = effects[game.away_team_id]
+        venue = 0 if game.neutral_ground else h / 2
+        home = np.exp(mu + venue + ah - da)
+        away = np.exp(mu - venue + aa - dh)
+        # Conditional goal difference is Skellam. No score cutoff or simulated winner.
+        p_away = skellam.cdf(-1, home, away).mean()
+        p_draw = skellam.pmf(0, home, away).mean()
+        zero = np.exp(-home - away)
+        predictions.append({
+            "p_home": 1 - p_away - p_draw, "p_draw": p_draw, "p_away": p_away,
+            "home_rate": home.mean(), "away_rate": away.mean(),
+            "home_rating": (np.exp(mu + ah) - np.exp(mu - dh)).mean(),
+            "away_rating": (np.exp(mu + aa) - np.exp(mu - da)).mean(),
+            "p_00": zero.mean(), "p_10": (zero * home).mean(),
+            "p_01": (zero * away).mean(), "p_11": (zero * home * away).mean(),
+        })
+    return pd.concat([schedule.reset_index(drop=True), pd.DataFrame(predictions)], axis=1)
+
+
+def fit_day(history, schedule):
+    day = schedule.match_date.min().normalize()
+    if history.match_date.max() >= day:
+        raise ValueError("Training must end before the forecast date.")
+    seed = int(day.strftime("%Y%m%d"))
+    start = perf_counter()
+    with poisson.build_model(history):
+        fit = poisson_fit.sample_model(seed, progressbar=False)
+    run, _ = poisson_fit.fit_diagnostics(fit, len(history), perf_counter() - start)
+    samples = fit["posterior"].to_dataset().stack(sample=("chain", "draw"))
+    forecasts = predict_day(samples, schedule, seed + 1)
+    return forecasts.assign(
+        model="poisson", history_through=history.match_date.max(), history_matches=len(history),
+        **run.drop(columns="matches").add_prefix("diag_").iloc[0].to_dict(),
+    )
+
+
+def walk_forward(sides, cache):
+    """Cache completed days only. Invalidate on changed inputs or model code."""
+    sides = sides.loc[sides.season.isin([2024, 2025])]
+    games = forecast_games(sides)
+    rows = sides.loc[sides.side.eq("home")].set_index("match_id", drop=False)
+    version = sha256()
+    for source in [poisson.__file__, poisson_fit.__file__, __file__]:
+        version.update(Path(source).read_bytes())
+    batches = []
+    for history, schedule in daily_splits(games, 2025):
+        training = rows.loc[history.match_id].reset_index(drop=True)
+        key = version.copy()
+        key.update(pd.util.hash_pandas_object(training, index=False).values.tobytes())
+        key.update(pd.util.hash_pandas_object(schedule, index=False).values.tobytes())
+        day = schedule.match_date.min().date()
+        path = cache / f"{day}-{key.hexdigest()[:16]}.parquet"
+        if path.exists():
+            batch = pd.read_parquet(path)
+        else:
+            print(f"{day} · {len(training)} prior matches · {len(schedule)} forecasts", flush=True)
+            batch = fit_day(training, schedule)
+            cache.mkdir(parents=True, exist_ok=True)
+            temp = path.with_suffix(".tmp")
+            batch.to_parquet(temp, index=False)
+            temp.replace(path)
+        batches.append(batch)
+
+    forecasts = pd.concat(batches, ignore_index=True)
+    actual = rows.loc[forecasts.match_id]
+    forecasts["outcome"] = forecasts.match_id.map(games.set_index("match_id").outcome)
+    forecasts["goals_for"] = actual.goals_for.to_numpy()
+    forecasts["goals_against"] = actual.goals_against.to_numpy()
+    stats = forecasts.filter(regex="^diag_").columns
+    daily = forecasts[["match_date", "history_matches", *stats]].drop_duplicates()
+    daily.columns = daily.columns.str.removeprefix("diag_")
+    daily["review"] = (
+        (daily.divergences > 0) | (daily.max_depth_hits > 0) | (daily.max_r_hat >= 1.01)
+        | (daily.min_bulk_ess < 400) | (daily.min_tail_ess < 400) | (daily.missing_diagnostics > 0)
+    )
+    return score_predictions(forecasts.drop(columns=stats)), daily
+
+
+def validation_tables(scored, daily, baseline, elo):
+    """Compare identical fixtures and check the 2024 low-score pattern prospectively."""
+    models = {"M0": baseline, "M1": elo, "M2": scored}
+    keys = ["match_id", "outcome", "home_team_id", "away_team_id", "match_date",
+            "history_through", "history_matches", "neutral_ground"]
+    for benchmark in (baseline, elo):
+        paired = scored[keys].merge(benchmark[keys], on=keys, validate="1:1")
+        if len(paired) != len(scored) or len(paired) != len(benchmark):
+            raise ValueError("Models must share fixtures, outcomes and history cutoffs.")
+
+    comparison = pd.DataFrame([
+        {"model": name, "matches": len(frame), "log_loss": frame.log_loss.mean(),
+         "brier": frame.brier.mean(), "expected_draws": frame.p_draw.sum(),
+         "actual_draws": frame.outcome.eq("draw").sum()}
+        for name, frame in models.items()
+    ])
+    calibration = pd.concat([
+        calibration_table(frame).assign(model=name) for name, frame in models.items()
+    ], ignore_index=True)
+    low = pd.DataFrame([
+        {"score": f"{i}–{j}", "expected": scored[f"p_{i}{j}"].sum(),
+         "observed": ((scored.goals_for == i) & (scored.goals_against == j)).sum()}
+        for i, j in LOW_SCORES
+    ])
+    margins = scored.assign(
+        gap=scored.home_rating - scored.away_rating,
+        predicted=scored.home_rate - scored.away_rate,
+        observed=scored.goals_for - scored.goals_against,
+    )
+    groups = pd.qcut(margins.gap, 5, labels=False, duplicates="drop")
+    spread = margins.groupby(["neutral_ground", groups.rename("quintile")]).agg(
+        matches=("match_id", "size"), gap=("gap", "mean"),
+        predicted=("predicted", "mean"), observed=("observed", "mean"),
+    ).reset_index()
+    paired = scored[["match_id", "match_date", "log_loss"]].merge(
+        elo[["match_id", "log_loss"]], on="match_id", suffixes=("_m2", "_m1")
+    )
+    paired["difference"] = paired.log_loss_m2 - paired.log_loss_m1
+    trend = paired.groupby("match_date", as_index=False).difference.sum()
+    trend["cumulative_difference"] = trend.difference.cumsum()
+    return {"comparison": comparison, "calibration": calibration, "daily": daily,
+            "low_scores": low, "margins": spread, "trend": trend}

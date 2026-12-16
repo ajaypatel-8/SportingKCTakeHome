@@ -51,14 +51,35 @@ def predictive_checks(games, home, away):
     return checks.rename_axis("metric").reset_index(), replicas
 
 
+def sample_model(seed, progressbar=True):
+    """Use the same NUTS settings for the initial fit and daily refits."""
+    return pm.sample(
+        chains=4, cores=4, tune=1000, draws=1000, target_accept=0.90,
+        nuts_sampler="pymc", random_seed=seed, progressbar=progressbar,
+    )
+
+
+def fit_diagnostics(fit, matches, fit_seconds):
+    post = fit["posterior"].to_dataset()
+    stats = fit["sample_stats"].to_dataset()
+    diagnostics = az.summary(fit, kind="diagnostics", round_to="none")
+    diagnostics = diagnostics.rename_axis("parameter").reset_index()
+    health = diagnostics[["r_hat", "ess_bulk", "ess_tail"]]
+    run = pd.DataFrame([{
+        "matches": matches, "chains": post.sizes["chain"], "draws_per_chain": post.sizes["draw"],
+        "fit_seconds": fit_seconds, "divergences": int(stats.diverging.sum().item()),
+        "max_depth_hits": int(stats.reached_max_treedepth.sum().item()),
+        "max_r_hat": health.r_hat.max(), "min_bulk_ess": health.ess_bulk.min(),
+        "min_tail_ess": health.ess_tail.min(), "missing_diagnostics": health.isna().sum().sum(),
+    }])
+    return run, diagnostics
+
+
 def fit_2024(sides, seed=42):
     games = training_games(sides)
     start = perf_counter()
     with build_model(games):
-        fit = pm.sample(
-            chains=4, cores=4, tune=1000, draws=1000, target_accept=0.90,
-            nuts_sampler="pymc", random_seed=seed,
-        )
+        fit = sample_model(seed)
         fit_seconds = perf_counter() - start
         predictive = pm.sample_posterior_predictive(
             fit, var_names=["home_goals", "away_goals"], random_seed=seed + 1,
@@ -69,19 +90,8 @@ def fit_2024(sides, seed=42):
             random_seed=seed + 2, return_inferencedata=False,
         )
 
+    run, diagnostics = fit_diagnostics(fit, len(games), fit_seconds)
     post = fit["posterior"].to_dataset()
-    stats = fit["sample_stats"].to_dataset()
-    diagnostics = az.summary(fit, kind="diagnostics", round_to="none")
-    diagnostics = diagnostics.rename_axis("parameter").reset_index()
-    health = diagnostics[["r_hat", "ess_bulk", "ess_tail"]]
-    run = pd.DataFrame([{
-        "matches": len(games), "chains": post.sizes["chain"], "draws_per_chain": post.sizes["draw"],
-        "fit_seconds": fit_seconds, "divergences": int(stats.diverging.sum().item()),
-        "max_depth_hits": int(stats.reached_max_treedepth.sum().item()),
-        "max_r_hat": health.r_hat.max(), "min_bulk_ess": health.ess_bulk.min(),
-        "min_tail_ess": health.ess_tail.min(), "missing_diagnostics": health.isna().sum().sum(),
-    }])
-
     names = games.set_index("team_id").team_name.groupby(level=0).first()
     teams = names.loc[post.coords["team"].values]
     samples = post.stack(sample=("chain", "draw")).transpose("sample", "team")
