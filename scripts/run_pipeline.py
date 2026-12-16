@@ -11,6 +11,7 @@ import run_audit
 import run_baseline
 import run_eda
 import run_elo
+import run_priors
 
 from team_strength import paths
 from team_strength.results import BASELINE, ELO, TEAM_MATCHES
@@ -22,6 +23,7 @@ def build(processed, outputs):
     run_eda.main(processed, outputs)
     run_baseline.main(processed, outputs)
     run_elo.main(processed, outputs)
+    run_priors.main(processed, outputs)
 
 
 def compare(processed, outputs):

@@ -33,6 +33,7 @@ to review the results. Notebooks 02 and 04 also save plots in `outputs/figures/`
 | Explore scoring and form | `run_eda.py` | [02 · Sporting KC and the league](notebooks/02_exploratory_analysis.ipynb) |
 | Forecast from league results | `run_baseline.py` | [03 · League baseline](notebooks/03_baseline_validation.ipynb) |
 | Compare Elo with the baseline | `run_elo.py` | [04 · Elo](notebooks/04_elo.ipynb) |
+| Compare three M2 priors on the 2024 schedule | `run_priors.py` | [05 · Poisson prior checks](notebooks/05_bayesian_poisson.ipynb) |
 
 To rerun one stage, use `uv run python scripts/run_elo.py`, for example.
 Elo needs the prepared data and baseline predictions.

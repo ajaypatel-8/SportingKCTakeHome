@@ -49,10 +49,33 @@ on a 400-point scale. I set home advantage and draw weight from 2024
 non-neutral results, treating the two sides as equally rated. That ignores
 schedule imbalance. Neutral fixtures get no home advantage.
 
+### What does M2 assume?
+
+I model each team's goals as independent Poisson counts given the teams and
+venue. The log scoring rate is the league baseline plus attack minus the
+opponent's defense. I add half the home effect for the hosts and subtract
+half for the visitors. Both adjustments disappear on neutral ground.
+
+I chose starting priors with the development data in mind. The neutral
+log rate has a normal prior centered at log(1.4) with SD 0.2. The home
+effect has a normal prior centered at 0.2 with SD 0.15. At those values,
+two average teams would score about 1.55 and 1.27 goals.
+
+Attack and defense each sum to zero across clubs. I give them independent
+normal effects with separate half-normal priors on their standard deviations.
+I chose **0.20** for both prior scales after [simulating 2,000 seasons per
+setting](../notebooks/05_bayesian_poisson.ipynb). Moving from 0.25 to 0.20
+cut the share of seasons with a team scoring 10+ in a match from 20.0% to
+11.2%. At 0.15 it fell to 5.4%, but clubs looked more alike. The median
+across-club standard deviation of goal difference per match was 0.39 at
+0.15 and 0.45 at 0.20, compared with 0.51 in 2024.
+
+One season at 0.20 still had a team score 30. I'll check extreme scores
+again after fitting to the 493 regular-season matches in 2024.
+
 ### What would I test next?
 
-1. **Attack and defense.** Start with a hierarchical Poisson model and one
-   league home effect. Home margins averaged +0.32 and +0.28 in 2024 and
+1. **Attack and defense.** Home margins averaged +0.32 and +0.28 in 2024 and
    2025, but club-specific home effects showed little persistence. Fit with
    MCMC and check low scores, draws and the spread between strong and weak
    clubs. Elo's draw forecasts ranged only from 19.8% to 24.7%.
