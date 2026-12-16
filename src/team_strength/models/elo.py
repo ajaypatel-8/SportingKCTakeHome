@@ -13,7 +13,7 @@ AVERAGE = 1500.0
 SCALE = 400.0
 K_VALUES = (10, 20, 30, 40)
 RETENTIONS = (0.50, 0.75, 0.90, 1.00)
-# Selected on 2025 validation (D015). Keep independent of the sweep ordering.
+# Selected on 2025 validation. Keep independent of the sweep ordering.
 SELECTED_K = 20
 SELECTED_RETENTION = 0.75
 RESULT = {"home": 1.0, "draw": 0.5, "away": 0.0}

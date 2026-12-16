@@ -1,4 +1,4 @@
-"""Sweep M1 on 2025 and report the fixed D015 choice against M0."""
+"""Compare the selected Elo settings with league frequencies on 2025 matches."""
 
 import pandas as pd
 

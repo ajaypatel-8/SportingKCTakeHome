@@ -1,59 +1,45 @@
 # MLS team strength
 
-How many goals would a team score and concede against an average MLS opponent
-at a neutral venue? We use the expected margin to compare clubs and evaluate
-the model through forecasts of future matches. Sporting Kansas City is the case study.
+**How good is Sporting KC right now?** In 2025, their goal difference went from
+−0.29 per match over the first 17 games to −1.12 over the last 17. Their
+non-penalty expected goal difference barely moved. How much did the team
+actually change?
 
-[Decision log](docs/decisions/decision_log.md) · [Literature review](docs/research/literature_review.md) · [Club workflow and dashboard concept](docs/club_workflow.md)
+I want to rate each club by its expected goal difference against an average
+MLS team at a neutral site. So far, I've built two benchmarks. On 510 matches
+in 2025, Elo beat league frequencies by 2.24% on log loss. Next I'll estimate
+attack and defense separately and put uncertainty around each rating.
 
-The analysis covers data quality, performance trends, league frequencies and Elo. The planned
-model will estimate team strength with uncertainty and test whether confirmed
-starting lineups improve forecasts beyond the team rating.
+[Decisions](docs/decisions.md) · [Research notes](docs/research.md) · [How I'd use this at Sporting KC](docs/club_workflow.md)
 
-## Reproduce the analysis
+## Run the analysis
 
-1. Run `uv sync --locked` from the repository root.
-2. Place the six supplied `sb_*.csv` files in `data/raw/statsbomb/` and the two
-   `sk_*.csv` files in `data/raw/skillcorner/`.
-3. Run `uv run python scripts/run_pipeline.py` to build the development dataset,
-   audit reports, EDA tables and 2025 predictions. The scripts call functions
-   in `src/team_strength/`. No notebook execution is required for these outputs.
-4. To investigate results or save figures, open any notebook in VS Code,
-   select `.venv/bin/python` and run it from top to bottom.
+Put the six `sb_*.csv` files in `data/raw/statsbomb/` and the two `sk_*.csv`
+files in `data/raw/skillcorner/`. From the repo root, run
 
-To verify a previous run with the same inputs, use
-`uv run python scripts/run_pipeline.py --check`. It builds in a temporary
-directory and compares the processed Parquet file, both prediction files
-and existing CSVs under `outputs/tables/`. It updates local results only
-after all comparisons pass. Use the ordinary command for a first run.
+```bash
+uv sync --locked
+uv run python scripts/run_pipeline.py
+```
 
-### Run a single stage
+That builds the dataset in `data/processed/` and writes tables and predictions
+to `outputs/`. Open any notebook in VS Code with the `.venv/bin/python` kernel
+to review the results. Notebooks 02 and 04 also save plots in `outputs/figures/`.
 
-Run `uv run python scripts/<filename>` from the repository root.
-
-| Script | Reads | Produces |
+| Stage | Script | Review |
 | --- | --- | --- |
-| `run_audit.py` | All eight source files | Structural checks and missing-value reports |
-| `prepare_data.py` | StatsBomb matches and team matches | 2024–25 team matches in `data/processed/` |
-| `run_eda.py` | Prepared team matches | Scoring, club and bootstrap tables |
-| `run_baseline.py` | Prepared team matches | M0 forecasts, daily cutoffs and scores |
-| `run_elo.py` | Prepared team matches and M0 forecasts | 16 settings, rankings and forecasts for K = 20, 75% retention |
+| Check the eight source files | `run_audit.py` | [01 · Coverage and missing values](notebooks/01_data_audit.ipynb) |
+| Build 2024–25 team matches | `prepare_data.py` | 1,003 fixtures, two rows per match |
+| Explore scoring and form | `run_eda.py` | [02 · Sporting KC and the league](notebooks/02_exploratory_analysis.ipynb) |
+| Forecast from league results | `run_baseline.py` | [03 · League baseline](notebooks/03_baseline_validation.ipynb) |
+| Compare Elo with the baseline | `run_elo.py` | [04 · Elo](notebooks/04_elo.ipynb) |
 
-### Review results
+To rerun one stage, use `uv run python scripts/run_elo.py`, for example.
+Elo needs the prepared data and baseline predictions.
 
-| Notebook | What it covers |
-| --- | --- |
-| [01 · Data audit](notebooks/01_data_audit.ipynb) | Fixture coverage, score reconciliation, lineups and player IDs |
-| [01b · Missing values](notebooks/01b_missing_values.ipynb) | Undefined rates and missing player On-Ball Value |
-| [02 · Exploratory analysis](notebooks/02_exploratory_analysis.ipynb) | Scoring, home advantage, Sporting KC and performance across matches and seasons |
-| [03 · Baseline validation](notebooks/03_baseline_validation.ipynb) | Daily 2025 forecasts using league outcome frequencies from prior dates |
-| [04 · Elo](notebooks/04_elo.ipynb) | Compare 16 Elo-Davidson settings, calibration, club ratings and points ranks |
+## Checks
 
-The audit checks all three seasons. Exploratory analysis covers 1,003 regular-season
-matches in 2024–25. We reserve 2026 for final forecast evaluation.
-
-Scripts write tables to `outputs/tables/` and forecasts to `outputs/predictions/`.
-Notebooks 02 and 04 save plots to `outputs/figures/`. Data and generated files
-stay local. Clear notebook outputs before committing.
-
-Run `uv run pytest` for tests and `uv run ruff check .` for linting.
+Run `uv run pytest` and `uv run ruff check .` for tests and linting.
+With the same inputs, `uv run python scripts/run_pipeline.py --check`
+compares a fresh build with the saved dataset, tables and forecasts before
+replacing them.
