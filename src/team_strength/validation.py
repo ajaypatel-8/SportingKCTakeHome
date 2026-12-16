@@ -42,3 +42,20 @@ def score_predictions(predictions: pd.DataFrame) -> pd.DataFrame:
     return predictions.assign(
         log_loss=loss, brier=((probabilities - observed) ** 2).sum(axis=1)
     )
+
+
+def calibration_table(scored: pd.DataFrame) -> pd.DataFrame:
+    """Summarize each outcome in fixed ten-percentage-point forecast bins."""
+    rows = []
+    for label in OUTCOMES:
+        p = scored[f"p_{label}"]
+        bins = (p * 10).astype(int).clip(upper=9)
+        frame = pd.DataFrame({"forecast": p, "observed": scored.outcome.eq(label)})
+        summary = frame.groupby(bins).agg(
+            matches=("forecast", "size"), forecast=("forecast", "mean"),
+            observed=("observed", "mean"),
+        )
+        summary["outcome"] = label
+        summary["lower_bound"] = summary.index / 10
+        rows.append(summary)
+    return pd.concat(rows, ignore_index=True)

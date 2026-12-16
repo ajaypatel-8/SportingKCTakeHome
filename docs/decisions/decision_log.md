@@ -61,6 +61,16 @@
   (natural log). Also report mean Brier score (sum over outcomes per match)
   and compare forecast probabilities with observed frequencies by outcome.
   Weight each fixture equally. Reserve 2026 for the comparisons fixed in D006.
+- **D014 · Elo-Davidson (M1).** Start each club at 1500, including expansion
+  teams. Use a 400-point scale and update from results alone, ignoring margin.
+  Set home advantage and draw weight so equally rated teams reproduce 2024
+  non-neutral outcome rates. This approximation ignores schedule imbalance.
+  Remove home advantage on neutral grounds.
+- **D015 · Elo selection.** Use **K = 20 and 75% offseason retention**.
+  This pair had the lowest 2025 log loss across [16 settings](../../notebooks/04_elo.ipynb).
+  At K = 20 it also led over clubs' first five and ten matches. The full-season
+  gap to 50% retention was only 0.00024. One offseason gives limited evidence
+  about the exact retention rate.
 
 ### 2025 league baseline (M0)
 
@@ -71,15 +81,25 @@ probability levels asks whether, for example, home teams win about 60% of
 matches when assigned a 60% chance. M0's home forecasts ranged only from
 43.9% to 45.4%, so we need a model with a wider range to assess that question.
 
-### Proposed for review before modeling
+### 2025 Elo benchmark (M1)
+
+- **Validation.** On the same 510 matches, Elo reduced log loss by 2.24%
+  to 1.04947 and Brier score to 0.63121. All 16 settings beat M0 on log loss.
+  We used these fixtures for selection, so the gain may be optimistic.
+- **Draws.** Elo assigned draw probabilities of 19.8% to 24.7%. Test whether
+  modeling each side's scoring rate improves draw forecasts in low- and
+  high-scoring matchups.
+- **Sporting KC.** From the first to the last 17 matches, goal difference
+  fell from −0.29 to −1.12 per match and closing Elo fell from 1423 to 1376.
+  Non-penalty xG difference held near −0.65 as both chances created and
+  conceded rose. Check how attack and defense changed after adjusting for
+  opponents and venue.
+
+### Proposed rating checks
 
 - **Rating checks.** Group future results by pre-match strength differences
   within venue groups. Check whether larger advantages translate into larger
   observed margins. Compare clubs using paired posterior draws.
-- **Sporting KC case.** From the first to last 17 matches of 2025, goal
-  difference fell from −0.29 to −1.12 per match while non-penalty xG difference
-  stayed near −0.65. Investigate how much the assessment changes after
-  accounting for opponents, venue and uncertainty.
 
 ### Evidence for the starting model
 

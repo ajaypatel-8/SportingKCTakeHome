@@ -1,8 +1,22 @@
 """Post-match observations. Use only prior dates when building forecast features."""
 
+import numpy as np
 import pandas as pd
 
 from team_strength.data.validation import SIDE, fixture_sides
+
+
+def forecast_games(sides: pd.DataFrame) -> pd.DataFrame:
+    """One fixture per row, with the outcome from the official home margin."""
+    games = sides.loc[sides.side.eq("home"), [
+        "match_id", "season", "match_date", "team_id", "opponent_team_id", "neutral_ground",
+        "goal_diff",
+    ]].rename(columns={"team_id": "home_team_id", "opponent_team_id": "away_team_id"})
+    margin = games.pop("goal_diff")
+    if margin.isna().any():
+        raise ValueError("Expected completed games.")
+    games["outcome"] = np.select([margin.gt(0), margin.lt(0)], ["home", "away"], default="draw")
+    return games.sort_values(["match_date", "match_id"], ignore_index=True)
 
 
 def build_team_matches(

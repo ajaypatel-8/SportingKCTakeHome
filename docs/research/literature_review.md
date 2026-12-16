@@ -5,6 +5,12 @@ chances and confirmed starters improve forecasts for Sporting KC and its opponen
 
 ## Estimating strength
 
+[Szczecinski & Djebbi (2020)](https://doi.org/10.1515/jqas-2019-0102)
+extend Elo with a draw parameter. A team's expected score combines its win
+probability with half its draw probability. Several outcome distributions
+can give the same score. The Davidson model supplies all three probabilities
+for log loss and allows draws to become less likely as the rating gap grows.
+
 [Baio & Blangiardo (2010)](https://doi.org/10.1080/02664760802684177) estimate
 attack and defense hierarchically. Teams with little evidence borrow information
 from the league. That helps with expansion teams, but can pull unusually strong
