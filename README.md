@@ -15,8 +15,31 @@ starting lineups improve forecasts beyond the team rating.
 1. Run `uv sync --locked` from the repository root.
 2. Place the six supplied `sb_*.csv` files in `data/raw/statsbomb/` and the two
    `sk_*.csv` files in `data/raw/skillcorner/`.
-3. In VS Code, select `.venv/bin/python` as the notebook kernel and run each
-   notebook from top to bottom.
+3. Run `uv run python scripts/run_pipeline.py` to build the development dataset,
+   audit reports, EDA tables and 2025 predictions. The scripts call functions
+   in `src/team_strength/`. No notebook execution is required for these outputs.
+4. To investigate results or save figures, open any notebook in VS Code,
+   select `.venv/bin/python` and run it from top to bottom.
+
+To verify a previous run with the same inputs, use
+`uv run python scripts/run_pipeline.py --check`. It builds in a temporary
+directory and compares the processed Parquet file, both prediction files
+and existing CSVs under `outputs/tables/`. It updates local results only
+after all comparisons pass. Use the ordinary command for a first run.
+
+### Run a single stage
+
+Run `uv run python scripts/<filename>` from the repository root.
+
+| Script | Reads | Produces |
+| --- | --- | --- |
+| `run_audit.py` | All eight source files | Structural checks and missing-value reports |
+| `prepare_data.py` | StatsBomb matches and team matches | 2024–25 team matches in `data/processed/` |
+| `run_eda.py` | Prepared team matches | Scoring, club and bootstrap tables |
+| `run_baseline.py` | Prepared team matches | M0 forecasts, daily cutoffs and scores |
+| `run_elo.py` | Prepared team matches and M0 forecasts | 16 settings, rankings and forecasts for K = 20, 75% retention |
+
+### Review results
 
 | Notebook | What it covers |
 | --- | --- |
@@ -29,7 +52,8 @@ starting lineups improve forecasts beyond the team rating.
 The audit checks all three seasons. Exploratory analysis covers 1,003 regular-season
 matches in 2024–25. We reserve 2026 for final forecast evaluation.
 
-The notebooks create `data/processed/`, `outputs/tables/`, `outputs/predictions/` and `outputs/figures/`
-as needed. Data and generated files stay local. Clear notebook outputs before committing.
+Scripts write tables to `outputs/tables/` and forecasts to `outputs/predictions/`.
+Notebooks 02 and 04 save plots to `outputs/figures/`. Data and generated files
+stay local. Clear notebook outputs before committing.
 
 Run `uv run pytest` for tests and `uv run ruff check .` for linting.

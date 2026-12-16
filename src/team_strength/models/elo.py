@@ -7,12 +7,15 @@ from math import log10, sqrt
 
 import pandas as pd
 
-from team_strength.validation import daily_splits, score_predictions
+from team_strength.validation import calibration_table, daily_splits, score_predictions
 
 AVERAGE = 1500.0
 SCALE = 400.0
 K_VALUES = (10, 20, 30, 40)
 RETENTIONS = (0.50, 0.75, 0.90, 1.00)
+# Selected on 2025 validation (D015). Keep independent of the sweep ordering.
+SELECTED_K = 20
+SELECTED_RETENTION = 0.75
 RESULT = {"home": 1.0, "draw": 0.5, "away": 0.0}
 
 
@@ -130,3 +133,45 @@ def evaluate_grid(games: pd.DataFrame):
         })
     grid = pd.DataFrame(results).sort_values("log_loss", ignore_index=True)
     return league, grid, runs
+
+
+def closing_rankings(sides, history, season=2025):
+    """Compare end-of-season Elo with regular-season points, sharing ties."""
+    closing = history.loc[history.season.eq(season)].groupby("team_id").rating.last()
+    ranking = sides.loc[sides.season.eq(season)].groupby("team_id").agg(
+        team_name=("team_name", "first"), points=("points", "sum")
+    )
+    ranking["elo"] = closing
+    ranking["elo_rank"] = ranking.elo.rank(ascending=False, method="min").astype(int)
+    ranking["points_rank"] = ranking.points.rank(ascending=False, method="min").astype(int)
+    ranking["places_above_points"] = ranking.points_rank - ranking.elo_rank
+    ranking = ranking.sort_values("elo_rank").reset_index()
+    return ranking
+
+
+def elo_tables(sides, baseline, league, grid, runs):
+    """Report the selected specification, even when another pair leads the grid."""
+    scored, ratings = runs[SELECTED_K, SELECTED_RETENTION]
+    if not (scored.history_through < scored.match_date).all():
+        raise ValueError("Forecast history must precede the match date.")
+    keys = ["match_id", "outcome"]
+    paired = scored.merge(baseline[keys], on=keys, validate="1:1")
+    if len(paired) != len(scored) or len(paired) != len(baseline):
+        raise ValueError("Baseline and Elo must cover the same fixtures and outcomes.")
+    metrics = ["log_loss", "brier"]
+    comparison = pd.DataFrame({
+        "M0": baseline[metrics].mean(),
+        "M1 candidate": scored[metrics].mean(),
+    }).T
+    comparison["loss_change_vs_m0"] = comparison.log_loss - comparison.loc["M0", "log_loss"]
+    names = sides.drop_duplicates("team_id").set_index("team_id").team_name
+    history = ratings.assign(team_name=ratings.team_id.map(names))
+    parameters = pd.DataFrame([{
+        "home_advantage": league.home_advantage, "draw_weight": league.draw_weight,
+        "k": SELECTED_K, "retention": SELECTED_RETENTION,
+    }])
+    return scored, {
+        "parameters": parameters, "grid": grid, "comparison": comparison.reset_index(names="model"),
+        "calibration": calibration_table(scored), "ratings": history,
+        "rankings": closing_rankings(sides, history),
+    }

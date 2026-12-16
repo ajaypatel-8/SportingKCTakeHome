@@ -2,7 +2,8 @@ import pandas as pd
 import pytest
 
 from team_strength.data.preparation import forecast_games
-from team_strength.models.elo import League, estimate_league, evaluate_grid
+from team_strength.models.baseline import evaluate_baseline
+from team_strength.models.elo import League, elo_tables, estimate_league, evaluate_grid
 from team_strength.validation import PROBABILITIES, calibration_table
 
 
@@ -62,6 +63,26 @@ def test_changing_an_opening_result_only_changes_later_forecasts():
     revised = evaluate_grid(games)[2][20, 0.75][0]
     pd.testing.assert_frame_equal(original[PROBABILITIES][:2], revised[PROBABILITIES][:2])
     assert revised.iloc[2].p_home > original.iloc[2].p_home
+
+
+def test_reports_use_selected_pair_and_require_matching_baseline():
+    games = fixtures()
+    baseline, summaries = evaluate_baseline(games)
+    assert summaries["daily"].fixtures.tolist() == [2, 1]
+    assert summaries["opening"].iloc[0].tolist() == [2024, 1, 1, 1]
+    league, grid, runs = evaluate_grid(games)
+    sides = pd.DataFrame({
+        "team_id": ["A", "B", "C"], "team_name": ["Alpha", "Beta", "Charlie"],
+        "season": 2025, "points": [1, 6, 1],
+    })
+    grid = grid.sort_values("k")
+    scored, tables = elo_tables(sides, baseline, league, grid, runs)
+    assert scored.k.eq(20).all() and scored.retention.eq(0.75).all()
+    assert tables["rankings"].set_index("team_id").points_rank.to_dict() == {
+        "A": 2, "B": 1, "C": 2,
+    }
+    with pytest.raises(ValueError, match="same fixtures"):
+        elo_tables(sides, baseline.iloc[:-1], league, grid, runs)
 
 
 def test_forecast_games_omit_margin_and_away_rows():
