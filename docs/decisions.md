@@ -55,6 +55,8 @@ I model each team's goals as independent Poisson counts given the teams and
 venue. The log scoring rate is the league baseline plus attack minus the
 opponent's defense. I add half the home effect for the hosts and subtract
 half for the visitors. Both adjustments disappear on neutral ground.
+I use one league home effect because club-specific effects showed little
+persistence from 2024 to 2025.
 
 I chose starting priors with the development data in mind. The neutral
 log rate has a normal prior centered at log(1.4) with SD 0.2. The home
@@ -70,21 +72,45 @@ cut the share of seasons with a team scoring 10+ in a match from 20.0% to
 across-club standard deviation of goal difference per match was 0.39 at
 0.15 and 0.45 at 0.20, compared with 0.51 in 2024.
 
-One season at 0.20 still had a team score 30. I'll check extreme scores
-again after fitting to the 493 regular-season matches in 2024.
+## December 16, 2026
+
+### What did M2 learn from 2024?
+
+I [fit M2 to 493 matches](../notebooks/06_poisson_fit.ipynb) in 11.4 seconds.
+Each of four NUTS chains had 1,000 warmup steps and 1,000 retained draws.
+There were no divergences or tree depth hits. Maximum R-hat was 1.006.
+Minimum effective sample sizes were 1,489 for the bulk and 2,337 for the tails.
+
+Against an average opponent, an average team would score 1.53 goals on
+neutral ground, 1.70 at home and 1.38 away. Attack and defense varied about
+equally across clubs (posterior mean log-scale SDs of 0.146 and 0.145).
+
+**Sporting KC ranked 22nd of 29** by mean strength, 17th in attack and 26th
+in defense. I estimated 1.52 goals for and 1.71 against on neutral ground.
+Subtracting within each draw gave a mean margin of −0.19 and a 90% credible
+interval of −0.55 to +0.15. Only four clubs had intervals excluding zero,
+so I'd be cautious about small differences in rank.
+
+Sporting KC's actual margin was −0.44 and its non-penalty xG margin was
+−0.40. Does the model pull weaker clubs too close to average? The median
+spread in club goal differences was also a bit low (SD 0.46 vs. 0.51).
+I'll check whether larger rating gaps predict larger future margins.
+
+**Replaying 2024**, the share of seasons with a team scoring 10+ in a match
+fell from 11.2% before fitting to 2.3% after. None of 4,000 replays had a
+team score 20+. All ten observed statistics fell within their 90% predictive
+intervals, though the median replay had fewer 0–0 draws (23 vs. 30) and
+more 1–0 home wins (37 vs. 29).
 
 ### What would I test next?
 
-1. **Attack and defense.** Home margins averaged +0.32 and +0.28 in 2024 and
-   2025, but club-specific home effects showed little persistence. Fit with
-   MCMC and check low scores, draws and the spread between strong and weak
-   clubs. Elo's draw forecasts ranged only from 19.8% to 24.7%.
+1. **2025 validation.** Keep M2 unchanged for daily walk-forward forecasts.
+   Compare with Elo on the same 510 matches and see if the low-score
+   pattern persists before adjusting the model.
 2. **Recent form and chances.** Test one change at a time. In the
    [exploratory analysis](../notebooks/02_exploratory_analysis.ipynb), 17
    matches of goal difference tracked the next five better than the latest
-   five did. Goals and non-penalty xG traded places across seasons. Check
-   whether each addition improves forecasts and whether larger rating gaps
-   predict larger future margins after accounting for venue.
+   five did. Goals and non-penalty xG traded places across seasons.
 3. **Lineups.** Compare the original forecast with a revision after both
    starting lineups are known. Use prior player data only. Fall back to the
    team forecast for incomplete lineups and report coverage. Keep hypothetical

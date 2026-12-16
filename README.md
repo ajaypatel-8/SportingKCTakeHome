@@ -7,8 +7,8 @@ actually change?
 
 I want to rate each club by its expected goal difference against an average
 MLS team at a neutral site. So far, I've built two benchmarks. On 510 matches
-in 2025, Elo beat league frequencies by 2.24% on log loss. Next I'll estimate
-attack and defense separately and put uncertainty around each rating.
+in 2025, Elo beat league frequencies by 2.24% on log loss. M2 estimates
+attack and defense separately and puts uncertainty around each rating.
 
 [Decisions](docs/decisions.md) · [Research notes](docs/research.md) · [How I'd use this at Sporting KC](docs/club_workflow.md)
 
@@ -35,12 +35,17 @@ to review the results. Notebooks 02 and 04 also save plots in `outputs/figures/`
 | Compare Elo with the baseline | `run_elo.py` | [04 · Elo](notebooks/04_elo.ipynb) |
 | Compare three M2 priors on the 2024 schedule | `run_priors.py` | [05 · Poisson prior checks](notebooks/05_bayesian_poisson.ipynb) |
 
-To rerun one stage, use `uv run python scripts/run_elo.py`, for example.
-Elo needs the prepared data and baseline predictions.
+### Fit M2 on 2024
+
+I run MCMC separately so I can rebuild the other tables without refitting.
+After preparing the data, run `uv run python scripts/run_poisson.py`.
+Open [06 · Poisson fit](notebooks/06_poisson_fit.ipynb) to review diagnostics,
+replicated seasons and team ratings from `outputs/fit_2024/`. This fit uses
+2024 only. It doesn't measure how well M2 predicts future matches.
 
 ## Checks
 
 Run `uv run pytest` and `uv run ruff check .` for tests and linting.
 With the same inputs, `uv run python scripts/run_pipeline.py --check`
-compares a fresh build with the saved dataset, tables and forecasts before
+compares a fresh build with the saved pipeline dataset, tables and forecasts before
 replacing them.
