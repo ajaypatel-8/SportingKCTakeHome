@@ -54,6 +54,13 @@ Open [07 · Walk-forward validation](notebooks/07_poisson_validation.ipynb)
 to check the daily fits, compare M2 with Elo and review low scores and
 rating gaps. Match forecasts are in `outputs/predictions/poisson_2025.csv`.
 
+### Test recency on 2025
+
+Run `uv run python scripts/validate_recency.py` after M2. It reuses the
+saved M2 forecasts and fits three half-lives on the same 97 dates. Rerun
+to resume. Review [08 · Recency](notebooks/08_recency.ipynb) for the
+comparison and Sporting KC's pre-match ratings.
+
 ## Checks
 
 Run `uv run pytest` and `uv run ruff check .` for tests and linting.

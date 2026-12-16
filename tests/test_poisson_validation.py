@@ -57,7 +57,7 @@ def test_resume_and_cutoff_after_corrected_result(monkeypatch, tmp_path):
     })
     calls = []
 
-    def fake_fit(history, schedule):
+    def fake_fit(history, schedule, half_life):
         calls.append(history.match_id.tolist())
         assert "goals_for" not in schedule and "outcome" not in schedule
         return m2.predict_day(samples(), schedule, 1).assign(
@@ -76,9 +76,11 @@ def test_resume_and_cutoff_after_corrected_result(monkeypatch, tmp_path):
     assert tables["trend"].cumulative_difference.eq(0).all()
     m2.walk_forward(games, tmp_path)
     assert len(calls) == 2
+    m2.walk_forward(games, tmp_path, half_life=90)
+    assert len(calls) == 4
     games.loc[1, ["goals_for", "goal_diff"]] = 0
     changed, _ = m2.walk_forward(games, tmp_path)
-    assert calls[2:] == [["1", "2", "3"]]
+    assert calls[4:] == [["1", "2", "3"]]
     assert changed.outcome.iloc[0] == "draw"
     with pytest.raises(ValueError, match="cutoffs"):
         m2.validation_tables(changed, daily, scored, scored)

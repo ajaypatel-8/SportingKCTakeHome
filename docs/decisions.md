@@ -143,12 +143,43 @@ bin, I have limited evidence about calibration outside that range.
 **Sporting KC** averaged a predicted margin of −0.26 in the first 17 games
 and −0.27 in the last 17, including venue and opponent. Actual margins
 fell from −0.29 to −1.12. Their non-penalty xG margin barely changed.
-I'll keep M2 as my benchmark and test whether giving recent matches more
-weight improves forecasts across MLS.
+
+### Should older matches count less?
+
+For [M3](../notebooks/08_recency.ipynb) I multiply each match's log
+likelihood by `2 ** (-days_old / half_life)`. I compare 365, 180 and 90
+days with equal weighting, keeping the M2 priors and sampler settings.
+This is a generalized Bayesian update. Discounting the match affects
+the team estimates, league baseline and home advantage.
+
+I leave weights unnormalized so a break reduces the influence of past
+results relative to the priors. After the 125-day offseason, a 180-day
+half-life leaves the last regular-season match at 62% weight. Rescaling
+weights to sum to the match count would cancel the effect of the break.
+
+**I'm keeping M2.** Both scores got worse as I shortened the half-life
+across the same 510 matches in 2025.
+
+| Match weighting | Log loss | Brier score |
+| --- | ---: | ---: |
+| M2 · Equal | 1.04841 | 0.63008 |
+| M3 · 365 days | 1.05546 | 0.63577 |
+| M3 · 180 days | 1.06156 | 0.64057 |
+| M3 · 90 days | 1.06595 | 0.64403 |
+
+The ratings look too compressed. Over each club's last 17 games, the
+standard deviation of pre-match ratings fell from 0.233 goals per match
+with M2 to 0.061 with a 90-day half-life. Sporting KC's average neutral
+rating moved from −0.24 under M2 to −0.05 under that same weighting.
+This suggests the extra shrinkage cost us useful differences between teams.
+
+Sampling diagnostics flagged seven of the 291 M3 fits. Dropping those
+dates from all four models left 475 matches and the same log loss ranking.
 
 ### What would I test next?
 
-1. **Recent form and chances.** Test one change at a time. In the
+1. **Chance quality.** Test whether prior non-penalty xG adds information
+   beyond goals. In the
    [exploratory analysis](../notebooks/02_exploratory_analysis.ipynb), 17
    matches of goal difference tracked the next five better than the latest
    five did. Goals and non-penalty xG traded places across seasons.

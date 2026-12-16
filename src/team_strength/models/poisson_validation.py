@@ -1,4 +1,4 @@
-"""Daily expanding-window evaluation of the static attack and defense model."""
+"""Daily expanding-window evaluation with equal or decaying match weights."""
 
 from hashlib import sha256
 from pathlib import Path
@@ -53,29 +53,40 @@ def predict_day(samples, schedule, seed):
     return pd.concat([schedule.reset_index(drop=True), pd.DataFrame(predictions)], axis=1)
 
 
-def fit_day(history, schedule):
+def match_weights(dates, day, half_life):
+    """Discount by calendar days, including the offseason. Leave the prior unchanged."""
+    age = (pd.Timestamp(day).normalize() - dates.dt.normalize()).dt.days.to_numpy()
+    if not np.isfinite(half_life) or half_life <= 0 or not (age > 0).all():
+        raise ValueError("Expected a positive half-life and strictly earlier match dates.")
+    return np.exp2(-age / half_life)
+
+
+def fit_day(history, schedule, half_life=None):
     day = schedule.match_date.min().normalize()
     if history.match_date.max() >= day:
         raise ValueError("Training must end before the forecast date.")
     seed = int(day.strftime("%Y%m%d"))
     start = perf_counter()
-    with poisson.build_model(history):
+    weights = None if half_life is None else match_weights(history.match_date, day, half_life)
+    with poisson.build_model(history, weights=weights):
         fit = poisson_fit.sample_model(seed, progressbar=False)
     run, _ = poisson_fit.fit_diagnostics(fit, len(history), perf_counter() - start)
     samples = fit["posterior"].to_dataset().stack(sample=("chain", "draw"))
     forecasts = predict_day(samples, schedule, seed + 1)
     return forecasts.assign(
-        model="poisson", history_through=history.match_date.max(), history_matches=len(history),
+        model="poisson" if weights is None else f"poisson_{half_life}d",
+        history_through=history.match_date.max(), history_matches=len(history),
+        diag_weight_sum=len(history) if weights is None else weights.sum(),
         **run.drop(columns="matches").add_prefix("diag_").iloc[0].to_dict(),
     )
 
 
-def walk_forward(sides, cache):
+def walk_forward(sides, cache, half_life=None):
     """Cache completed days only. Invalidate on changed inputs or model code."""
     sides = sides.loc[sides.season.isin([2024, 2025])]
     games = forecast_games(sides)
     rows = sides.loc[sides.side.eq("home")].set_index("match_id", drop=False)
-    version = sha256()
+    version = sha256(str(half_life).encode())
     for source in [poisson.__file__, poisson_fit.__file__, __file__]:
         version.update(Path(source).read_bytes())
     batches = []
@@ -90,7 +101,7 @@ def walk_forward(sides, cache):
             batch = pd.read_parquet(path)
         else:
             print(f"{day} · {len(training)} prior matches · {len(schedule)} forecasts", flush=True)
-            batch = fit_day(training, schedule)
+            batch = fit_day(training, schedule, half_life)
             cache.mkdir(parents=True, exist_ok=True)
             temp = path.with_suffix(".tmp")
             batch.to_parquet(temp, index=False)
@@ -112,16 +123,19 @@ def walk_forward(sides, cache):
     return score_predictions(forecasts.drop(columns=stats)), daily
 
 
-def validation_tables(scored, daily, baseline, elo):
-    """Compare identical fixtures and check the 2024 low-score pattern prospectively."""
-    models = {"M0": baseline, "M1": elo, "M2": scored}
+def check_fixtures(scored, *benchmarks):
     keys = ["match_id", "outcome", "home_team_id", "away_team_id", "match_date",
             "history_through", "history_matches", "neutral_ground"]
-    for benchmark in (baseline, elo):
+    for benchmark in benchmarks:
         paired = scored[keys].merge(benchmark[keys], on=keys, validate="1:1")
         if len(paired) != len(scored) or len(paired) != len(benchmark):
             raise ValueError("Models must share fixtures, outcomes and history cutoffs.")
 
+
+def validation_tables(scored, daily, baseline, elo):
+    """Compare identical fixtures and check the 2024 low-score pattern prospectively."""
+    models = {"M0": baseline, "M1": elo, "M2": scored}
+    check_fixtures(scored, baseline, elo)
     comparison = pd.DataFrame([
         {"model": name, "matches": len(frame), "log_loss": frame.log_loss.mean(),
          "brier": frame.brier.mean(), "expected_draws": frame.p_draw.sum(),

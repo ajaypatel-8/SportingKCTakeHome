@@ -5,7 +5,7 @@ import pandas as pd
 import pymc as pm
 
 
-def build_model(games: pd.DataFrame, team_scale=0.20) -> pm.Model:
+def build_model(games: pd.DataFrame, team_scale=0.20, *, weights=None) -> pm.Model:
     """Use one row per fixture from the home team's perspective."""
     if games.empty or not games.side.eq("home").all() or games.match_id.duplicated().any():
         raise ValueError("Expected one home row per fixture.")
@@ -30,8 +30,19 @@ def build_model(games: pd.DataFrame, team_scale=0.20) -> pm.Model:
 
         home_rate = pm.math.exp(mu + h * venue + attack[home] - defense[away])
         away_rate = pm.math.exp(mu - h * venue + attack[away] - defense[home])
-        pm.Poisson("home_goals", mu=home_rate, observed=games.goals_for.to_numpy(), dims="match")
-        pm.Poisson("away_goals", mu=away_rate, observed=games.goals_against.to_numpy(), dims="match")
+        home_goals = games.goals_for.to_numpy()
+        away_goals = games.goals_against.to_numpy()
+        if weights is None:
+            pm.Poisson("home_goals", mu=home_rate, observed=home_goals, dims="match")
+            pm.Poisson("away_goals", mu=away_rate, observed=away_goals, dims="match")
+        else:
+            weights = np.asarray(weights, dtype=float)
+            if weights.shape != (len(games),) or not ((weights > 0) & (weights <= 1)).all():
+                raise ValueError("Expected one weight in (0, 1] per match.")
+            # Replace both observed terms so each score contributes exactly once.
+            logp = pm.logp(pm.Poisson.dist(mu=home_rate), home_goals)
+            logp = logp + pm.logp(pm.Poisson.dist(mu=away_rate), away_goals)
+            pm.Potential("weighted_scores", pm.math.sum(weights * logp))
     return model
 
 
