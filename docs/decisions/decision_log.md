@@ -55,11 +55,24 @@
 - **D012 · Club use.** Show ratings with uncertainty alongside match forecasts.
   Preserve the original forecast when a lineup update arrives. The
   [club workflow](../club_workflow.md) sketches how staff could use both.
+- **D013 · Benchmarks and scoring.** Start with [league outcome frequencies](../../notebooks/03_baseline_validation.ipynb)
+  from all earlier regular-season dates, then compare Elo and team models
+  on the same 510 fixtures in 2025. Rank by mean three-outcome log loss
+  (natural log). Also report mean Brier score (sum over outcomes per match)
+  and compare forecast probabilities with observed frequencies by outcome.
+  Weight each fixture equally. Reserve 2026 for the comparisons fixed in D006.
+
+### 2025 league baseline (M0)
+
+Across 510 matches on 97 dates, M0 scored **1.0735 log loss** and **0.6496 Brier**.
+For each outcome, the average forecast was within 0.87 percentage points of
+its observed rate. This checks aggregate calibration. Calibration across
+probability levels asks whether, for example, home teams win about 60% of
+matches when assigned a 60% chance. M0's home forecasts ranged only from
+43.9% to 45.4%, so we need a model with a wider range to assess that question.
 
 ### Proposed for review before modeling
 
-- **Benchmarks.** Compare against league home/draw/away frequencies and Elo.
-  Use three-outcome log loss as the primary measure and check calibration.
 - **Rating checks.** Group future results by pre-match strength differences
   within venue groups. Check whether larger advantages translate into larger
   observed margins. Compare clubs using paired posterior draws.

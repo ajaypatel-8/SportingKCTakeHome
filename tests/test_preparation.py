@@ -6,12 +6,12 @@ from team_strength.data.preparation import build_team_matches
 
 @pytest.fixture
 def sample():
-    game = dict(
-        match_id="1", competition_id="44", season_id="a", season_name=2025,
-        match_date="5/4/25", competition_stage="Regular Season", neutral_ground=False,
-        play_status="Normal", match_status="available", home_team_id="h", away_team_id="a",
-        home_score=2, away_score=1,
-    )
+    game = {
+        "match_id": "1", "competition_id": "44", "season_id": "a", "season_name": 2025,
+        "match_date": "5/4/25", "competition_stage": "Regular Season", "neutral_ground": False,
+        "play_status": "Normal", "match_status": "available",
+        "home_team_id": "h", "away_team_id": "a", "home_score": 2, "away_score": 1,
+    }
     matches = pd.DataFrame([
         game,
         dict(game, match_id="2", season_name=2026),
