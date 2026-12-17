@@ -1,9 +1,15 @@
 # How I'd use this at Sporting KC
 
-In 2025, Sporting KC created 0.38 more non-penalty expected goals per match
-in the last 17 games than in the first 17. They also allowed 0.38 more.
-I'd start video review by asking how often Sporting KC left space for
-the counter when they pushed forward.
+**I'd start with away games.** Over the last 17 matches of 2026, Sporting
+KC allowed 1.95 non-penalty expected goals per away game. Those opponents
+averaged 1.44 at home against everyone else. I'd review how teams entered
+the box and which chances came after a turnover.
+
+For a [transition defense review](../notebooks/17_skc.ipynb), I'd compare
+the two St. Louis matches. Sporting KC conceded 0.99 transition xG away
+and none at home. What cover did they have behind the ball when they lost
+possession? I'd check the same patterns against Minnesota, where transition
+xG conceded went up. Venue and personnel changed across these meetings.
 
 ![Proposed club view with ratings, season splits and a lineup revision](club_view.svg)
 

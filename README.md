@@ -131,6 +131,19 @@ as `data/raw/market/USA.csv`. After fitting the ratings, run
 [15 · Benchmarks](notebooks/15_benchmarks.ipynb). The notebook saves
 three plots in `outputs/figures/benchmarks/`. Odds only enter this comparison.
 
+### Investigate Sporting KC's defense
+
+Run `uv run python scripts/explore_defense.py` and open
+[16 · Defense](notebooks/16_defense.ipynb). This reads the raw StatsBomb
+tables directly. It compares shot volume, chance quality, phases of play
+and post-shot outcomes across 2024–26. The match list in
+`outputs/defense/sporting_kc.csv` gives staff a starting point for video review.
+
+Then run `uv run python scripts/explore_skc.py` and open
+[17 · What changed in 2026?](notebooks/17_skc.ipynb). I compare the
+schedule, opening formations, starters and attacking output across the
+two halves of Sporting KC's season.
+
 ## Checks
 
 Run `uv run pytest` and `uv run ruff check .` for tests and linting.

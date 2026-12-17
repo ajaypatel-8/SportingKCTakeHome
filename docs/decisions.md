@@ -392,3 +392,42 @@ for M4 and 1.04257 for M5) and Brier score (0.60874 vs. 0.62954 and
 Summing three times the win probability plus the draw probability over
 their 34 games gave 33.5 expected points for M4, 33.8 for M5 and 29.0
 for the market. Sporting KC finished with 26.
+
+### How do I break down Sporting KC's defense?
+
+I compare each club with MLS on the actual schedule. To split the gap in
+non-penalty xG conceded, I multiply the difference in shots by the average
+of the two xG-per-shot rates. I multiply the difference in quality by the
+average of the two shot counts. This shares the interaction equally.
+
+I compare open play, set pieces, transitions and corners separately.
+The provider totals don't consistently add to non-penalty xG. I also
+check that post-shot xG faced minus goals saved above average matches
+official goals conceded after removing penalties and own goals. That
+residual alone can't tell me how much responsibility lies with the keeper.
+
+In 2026 Sporting KC [conceded 0.50 more non-penalty xG per game](../notebooks/16_defense.ipynb)
+than the MLS average. Shot volume accounted for 0.26 and shot quality for
+0.24. In 2024 they ranked third for fewest shots conceded. By 2026 they
+ranked 27th. The keepers faced 77.8 post-shot xG and conceded 74 comparable
+goals. I'd investigate how opponents got those shots before drawing
+conclusions about the keepers.
+
+### What changed during 2026?
+
+Sporting KC's [non-penalty xG difference](../notebooks/17_skc.ipynb)
+improved from −1.06 to −0.40 per game between the first and last 17.
+At home, npxG conceded fell from 2.21 to 1.49. Away, it barely changed
+(1.91 to 1.95). The away improvement came from creating more (0.64 to 1.42).
+
+Transition xG conceded fell from 0.77 to 0.37. I compared each opponent
+with its other 2026 games at home or away, excluding meetings with Sporting
+KC. The gap above that baseline narrowed from 0.38 to 0.03. Nine of ten
+repeat opponents generated less transition xG in the later meeting.
+
+**The recovery started early.** After looking at the timeline, I checked
+how much the opening eight games mattered. Sporting KC allowed 1.13
+transition xG per game in those eight and 0.46 in games 9–17. The first
+4-4-2 start was game 12. They used it 3 times in the first half and 15
+in the second. Several regular starters changed too. I can't isolate the
+effect of the formation from these matches.
