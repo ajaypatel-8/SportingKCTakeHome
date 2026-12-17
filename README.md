@@ -91,6 +91,10 @@ For the market comparison, save [Football-Data's USA CSV](https://www.football-d
 as `data/raw/market/USA.csv` and run `uv run python scripts/compare_market.py`.
 Odds only enter this comparison.
 
+Run `uv run python scripts/build_dashboard.py` after fitting the ratings
+and open `outputs/SportingKC.html` in a browser. The league overview works
+offline. It includes market ranks and points if you've run the comparison.
+
 ### Where to look
 
 The Python code in [src/team_strength](src/team_strength/) handles data

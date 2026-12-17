@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MLS team strength · Sporting Kansas City</title>
+<style>/* CSS */</style>
+</head>
+<body>
+<header><div class="wrap mast">
+  <strong>Sporting Kansas City</strong><span>Football Analytics</span>
+  <small>Regular season &nbsp; / &nbsp; <time id="date"></time></small>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <h1>MLS team strength</h1>
+      <p>Expected goal difference per match against an average MLS club on neutral ground.</p>
+    </div>
+    <div class="picker">
+      <label for="club">Club</label>
+      <select id="club"></select>
+    </div>
+  </div>
+  <div class="layout">
+    <section class="board" aria-label="League overview">
+      <div class="legend"><span class="key"></span> Rating and 90% credible interval
+        <span>Goals per match · Change since date shown</span>
+      </div>
+      <div class="scroll">
+        <table aria-label="MLS clubs, select a club or sort by a column">
+          <thead><tr id="columns"></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <aside>
+      <div>
+      <div id="profile" aria-live="polite"></div>
+      <h3>Rating through the season <small>Goals per match</small></h3>
+      <div id="trend"></div>
+      </div>
+      <div class="comparison">
+      <h3>Attack and defense</h3>
+      <p>Goals per match · Stronger teams sit toward the upper right.</p>
+      <div id="plot"></div>
+      <div id="readout"></div>
+      </div>
+    </aside>
+  </div>
+  <details>
+    <summary>How to read these ratings</summary>
+    <p>Attack is goals scored and defense is goals conceded in the same neutral matchup.
+    Lower is better for defense. Dashed lines on the scatterplot mark the mean of the 30 club estimates.</p>
+    <p>The interval contains the middle 90% of the model's estimates of underlying strength.
+    The rank range comes from ranking the clubs in each posterior draw. Neither describes
+    the range of scores in a single match.</p>
+    <p>Change compares the final rating with the estimate before each club's 18th match.
+    The date in each row is that match day. All ratings and changes are in goals per match.
+    The trend shows pre-match ratings for games 1–34 plus the closing estimate.
+    The model uses goals and historical non-penalty expected goals from 2024 onward.</p>
+    <p id="benchmark">Market rank is estimated from closing odds across the season.
+    Points are actual regular-season totals. Both summarize a full season while ratings
+    reflect the final update.</p>
+  </details>
+  <footer>Sporting Kansas City &nbsp; / &nbsp; Analytics prototype · Ajay Patel
+    <span><span id="sources"></span> · <a href="https://www.espn.com/soccer/teams/_/league/usa.1">Crests via ESPN</a></span></footer>
+</main>
+<script type="application/json" id="data"><!-- DATA --></script>
+<script>/* JS */</script>
+</body>
+</html>
