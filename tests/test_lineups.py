@@ -63,3 +63,29 @@ def test_home_minus_away_join_by_fixture_and_preserve_missing_gap():
 def test_holdout_excluded():
     with pytest.raises(ValueError, match="development"):
         appearances(pd.DataFrame({"season": [2026]}), None, None)
+
+
+def test_2026_lineup_uses_previous_season_but_no_matchday_performance():
+    from team_strength.models.personnel import prematch_gap
+
+    sides = pd.DataFrame({
+        "match_id": [1, 1, 2, 2], "team_id": ["A", "B"] * 2, "side": ["home", "away"] * 2,
+        "season": [2025, 2025, 2026, 2026],
+        "match_date": pd.to_datetime(["2025-10-01"] * 2 + ["2026-02-01"] * 2),
+    })
+    rows = [(game, team, player) for game, team, xi in [
+        (1, "A", range(11)), (1, "B", range(11, 22)),
+        (2, "A", range(1, 12)), (2, "B", [0, *range(12, 22)]),
+    ] for player in xi]
+    keys = pd.DataFrame(rows, columns=["match_id", "team_id", "player_id"])
+    lineups = keys.assign(positions='[{"position_id": 9, "start_reason": "Starting XI"}]')
+    players = keys.assign(
+        player_match_minutes=90., player_match_obv=keys.player_id.map({0: -1., 11: 1.}).fillna(0.),
+        player_match_obv_pass=0., player_match_obv_dribble_carry=0.,
+        player_match_obv_shot=0., player_match_obv_defensive_action=0.,
+    )
+    gap = prematch_gap(sides, lineups, players, season=2026)
+    assert pd.isna(gap.loc[1])
+    assert gap.loc[2] == pytest.approx(4 / 11)
+    players.loc[players.match_id.eq(2), "player_match_obv"] *= -100
+    pd.testing.assert_series_equal(gap, prematch_gap(sides, lineups, players, season=2026))

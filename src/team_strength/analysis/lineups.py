@@ -24,10 +24,10 @@ def _role(position):
     raise ValueError(f"Unknown position {position}")
 
 
-def appearances(sides, lineups, players):
+def appearances(sides, lineups, players, *, season=2025):
     """Keep unused substitutes out. Only starter identity enters same-day features."""
-    if not sides.season.isin([2024, 2025]).all():
-        raise ValueError("Use development seasons only.")
+    if season not in (2025, 2026) or not sides.season.between(2024, season).all():
+        raise ValueError("Use development seasons only unless explicitly evaluating 2026.")
     rows = sides[SIDE + ["season", "match_date"]].merge(
         lineups[PLAYER + ["positions"]], on=SIDE, validate="1:m"
     )

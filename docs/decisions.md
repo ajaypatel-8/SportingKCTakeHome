@@ -273,3 +273,59 @@ to 47.8%. Most of the gap came from St. Louis fielding a lower-rated XI
 than usual. Against San Jose, the estimate rose from 48.8% to 54.4% and
 Sporting KC lost 2–1. These are forecast revisions. They don't tell us
 what would have happened if a coach had started a different player.
+
+## December 17, 2026
+
+### What am I taking into 2026?
+
+**I chose M4 before scoring 2026.** I'm keeping the priors, five-match
+npxG shrinkage, equal match weights and sampling settings from the final
+2025 run. I'll start with all 1,003 matches from 2024–25 and refit each
+matchday using only earlier dates. The separate end-of-season ratings
+will include the last day's results.
+
+I'll score all 510 regular-season fixtures against M0, the selected Elo
+(K = 20, 75% retention, league parameters from 2024) and M2. Elo is my
+main benchmark. M2 isolates the contribution of historical npxG.
+I'll report mean log loss, paired differences grouped by date,
+Brier scores and calibration. I'll also check whether larger pre-match
+rating gaps translate into larger goal margins by venue. No tuning on 2026.
+
+As a secondary test, I'll compare the unchanged M5 with M4 on those same
+fixtures. M5 assumes the starting XIs are available before kickoff and
+uses only earlier dates to rate players. I'll use M4 if a lineup or its
+history is missing. I'll also check how much the forecast moves when I
+set the lineup gap to zero within the same M5 fit.
+
+### How did the models hold up in 2026?
+
+I [evaluated all five models](../notebooks/13_validation_2026.ipynb)
+on 510 matches across 89 dates. These scores include the six refits below.
+
+| Model | Log loss | Brier score |
+| --- | ---: | ---: |
+| M0 · League frequencies | 1.06568 | 0.64367 |
+| M1 · Elo | 1.04946 | 0.63121 |
+| M2 · Goals only | 1.05509 | 0.63519 |
+| M4 · Historical npxG | 1.04763 | 0.62954 |
+| M5 · Confirmed lineups | 1.04257 | 0.62596 |
+
+M4 improved on M2 by 0.00747 in log loss (paired SE 0.00233). The gap
+to Elo was small (−0.00184, SE 0.00485). Grouping matches by M4's
+pre-match rating gap, actual home goal difference rose across all five
+groups from −0.23 to +0.96. M4 still underestimated draws (117 vs. 130).
+Most of the shortfall came from draws of 2–2 or higher (40 vs. 58).
+
+M5 improved on M4 by 0.00505 (SE 0.00259). All 510 lineup comparisons
+were available. The largest fifth of lineup gaps saw the biggest gain
+(0.01410) and moved home win probabilities by 4.47 percentage points on
+average in absolute terms. I'll keep M4 for team ratings and use M5
+as a matchday update once the starters are known.
+
+**Sampling check.** Four fits had divergences and two had R-hat above
+1.01. I refit those six with 3,000 tuning steps and 3,000 retained draws
+per chain at 0.99 target acceptance. I kept the model and cutoffs fixed.
+All 267 daily fits then passed with zero divergences and a maximum R-hat
+of 1.0091. Across the 44 affected fixtures, outcome probabilities moved
+by 0.042 percentage points on average in absolute terms (maximum 0.174).
+The model ordering held even when I excluded all six dates.

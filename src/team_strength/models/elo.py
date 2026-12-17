@@ -94,6 +94,34 @@ def _opening_losses(scored):
     return {f"first_{n}": clubs.head(n).log_loss.mean() for n in (5, 10)}
 
 
+def _batches(games, season):
+    training = games.loc[games.season.lt(season)]
+    if training.match_date.max() >= games.loc[games.season.eq(season), "match_date"].min():
+        raise ValueError("Training must end before validation begins.")
+    batches = [
+        (rows.season.iloc[0], day, list(rows.itertuples(index=False)), None, 0)
+        for day, rows in training.groupby(training.match_date.dt.normalize())
+    ]
+    for history, schedule in daily_splits(games, season):
+        batches.append((
+            season, schedule.match_date.iloc[0].normalize(), list(schedule.itertuples(index=False)),
+            history.match_date.max(), len(history),
+        ))
+    return batches
+
+
+def evaluate_selected(games: pd.DataFrame):
+    """Carry the selected Elo through both offseasons without repeating the grid."""
+    games = games.loc[games.season.isin([2024, 2025, 2026])].sort_values(
+        ["match_date", "match_id"]
+    )
+    league = estimate_league(games.loc[games.season.eq(2024)])
+    outcomes = games.set_index("match_id").outcome.to_dict()
+    batches = _batches(games, 2026)
+    scored, _ = _replay(batches, outcomes, league, SELECTED_K, SELECTED_RETENTION)
+    return scored
+
+
 def evaluate_grid(games: pd.DataFrame):
     """Replay the training season and validation dates for each K and retention pair.
 
@@ -106,21 +134,8 @@ def evaluate_grid(games: pd.DataFrame):
     )
     training = games.loc[games.season.eq(season - 1)]
     league = estimate_league(training)
-    if training.match_date.max() >= games.loc[games.season.eq(season), "match_date"].min():
-        raise ValueError("Training must end before validation begins.")
     outcomes = games.set_index("match_id").outcome.to_dict()
-
-    # Build the same schedule once for every candidate.
-    batches = [
-        (season - 1, day, list(rows.itertuples(index=False)), None, 0)
-        for day, rows in training.groupby(training.match_date.dt.normalize())
-    ]
-    for history, schedule in daily_splits(games, season):
-        day = schedule.match_date.iloc[0].normalize()
-        batches.append((
-            season, day, list(schedule.itertuples(index=False)),
-            history.match_date.max(), len(history),
-        ))
+    batches = _batches(games, season)
 
     results, runs = [], {}
     for k, retention in product(K_VALUES, RETENTIONS):

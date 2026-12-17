@@ -57,12 +57,12 @@ def test_resume_and_cutoff_after_corrected_result(monkeypatch, tmp_path):
     })
     calls = []
 
-    def fake_fit(history, schedule, half_life):
+    def fake_fit(history, schedule, half_life, *, review=False):
         calls.append(history.match_id.tolist())
         assert "goals_for" not in schedule and "outcome" not in schedule
         return m2.predict_day(samples(), schedule, 1).assign(
             history_matches=len(history), history_through=history.match_date.max(),
-            diag_divergences=0, diag_max_depth_hits=0, diag_max_r_hat=1.001,
+            diag_divergences=0, diag_max_depth_hits=0, diag_max_r_hat=1.001, diag_strict=review,
             diag_min_bulk_ess=800, diag_min_tail_ess=700, diag_missing_diagnostics=0,
         )
 
@@ -74,6 +74,16 @@ def test_resume_and_cutoff_after_corrected_result(monkeypatch, tmp_path):
     tables = m2.validation_tables(scored, daily, scored, scored)
     assert tables["comparison"].matches.tolist() == [3, 3, 3]
     assert tables["trend"].cumulative_difference.eq(0).all()
+    benchmark = scored.assign(log_loss=scored.log_loss + [0.1, 0.1, 0.4]).iloc[::-1]
+    tables = m2.validation_tables(scored, daily, scored, benchmark, m2=scored, m5=benchmark)
+    assert tables["comparison"].model.tolist() == ["M0", "M1", "M2", "M4", "M5"]
+    paired = tables["paired"].set_index("benchmark")
+    assert paired.loc["M1", "change"] == pytest.approx(-0.2)
+    assert paired.loc["M4", "model"] == "M5"
+    assert paired.loc["M4", "change"] == pytest.approx(0.2)
+    assert paired.loc["M4", "paired_se"] == pytest.approx(0.4 / 3)
+    assert paired.loc["M1", "paired_se"] == pytest.approx(0.4 / 3)
+    assert paired.loc["M2", "paired_se"] == 0
     m2.walk_forward(games, tmp_path)
     assert len(calls) == 2
     m2.walk_forward(games, tmp_path, half_life=90)
@@ -84,6 +94,17 @@ def test_resume_and_cutoff_after_corrected_result(monkeypatch, tmp_path):
     assert changed.outcome.iloc[0] == "draw"
     with pytest.raises(ValueError, match="cutoffs"):
         m2.validation_tables(changed, daily, scored, scored)
+    final, _ = m2.walk_forward(games, tmp_path, season=2026)
+    assert calls[-1] == ["1", "2", "3", "4"]
+    assert final.match_id.tolist() == ["5"]
+    with pytest.raises(ValueError, match="equal match weights"):
+        m2.walk_forward(games, tmp_path, season=2026, half_life=90)
+    reviewed, diagnostics = m2.walk_forward(games, tmp_path, review_dates=["2025-02-01"])
+    assert reviewed.match_id.tolist() == ["2", "3"]
+    assert diagnostics.strict.all()
+    assert calls[-1] == ["1"]
+    with pytest.raises(ValueError, match="review dates"):
+        m2.walk_forward(games, tmp_path, review_dates=["2026-01-01"])
 
 
 def test_xg_changes_both_neutral_ratings_and_match_rates_per_draw():
@@ -139,3 +160,25 @@ def test_missing_gap_uses_saved_m4_by_fixture_and_rescores():
     assert 0 not in revisions.index
     assert revisions.loc[1, "home_shift_pp"] == pytest.approx(0)
     assert revisions.loc[5, "change_vs_usual"] < 0
+
+
+def test_review_matches_whole_days_by_id_and_preserves_other_days():
+    from team_strength.models.comparison import replace_reviewed
+
+    original = pd.DataFrame({
+        "match_id": ["a", "b", "c"], "match_date": pd.to_datetime(["2026-03-01"] * 2
+                                                                + ["2026-03-02"]),
+        "home_team_id": "A", "away_team_id": "B", "neutral_ground": False,
+        "outcome": "home", "history_through": pd.Timestamp("2026-02-28"), "history_matches": 10,
+        "p_home": [0.4, 0.5, 0.6], "p_draw": 0.2, "p_away": [0.4, 0.3, 0.2],
+        "log_loss": 0.8, "lineup_gap": [0.1, 0.2, 0.3],
+    })
+    revised = original.iloc[[1, 0]].assign(p_home=[0.51, 0.4], p_away=[0.29, 0.4])
+    combined, shifts = replace_reviewed(original, revised)
+    assert combined.p_home.tolist() == [0.4, 0.51, 0.6]
+    assert shifts.iloc[0].max_abs_pp == pytest.approx(1)
+    assert shifts.iloc[0].mean_abs_pp == pytest.approx(1 / 3)
+    with pytest.raises(ValueError, match="fixtures"):
+        replace_reviewed(original, revised.iloc[:1])
+    with pytest.raises(ValueError, match="lineup_gap"):
+        replace_reviewed(original, revised.assign(lineup_gap=0.))

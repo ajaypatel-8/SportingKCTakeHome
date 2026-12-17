@@ -6,13 +6,13 @@ non-penalty expected goal difference barely moved. How much did the team
 actually change?
 
 I rate each club by its expected goal difference against an average MLS
-team at a neutral site. Across 510 development matches in 2025, adding
-historical non-penalty xG to the Bayesian Poisson model lowered log loss
-from 1.04841 to 1.04432. Elo scored 1.04947. The Poisson model estimates
-attack and defense separately and puts uncertainty around each rating.
-I kept that model (M4) for team ratings and match forecasts. Adding the
-starting lineups (M5) barely changed log loss, so I use M5 to explore
-how much a lineup change could move a forecast.
+team at a neutral site. My Bayesian Poisson model (M4) estimates attack
+and defense separately using goals and historical non-penalty xG.
+
+I chose M4 on 2025 and tested it on 510 regular-season matches in 2026.
+Its log loss was 1.04763, close to Elo's 1.04946. Adding the confirmed
+starting lineups (M5) lowered log loss to 1.04257. I use M4 for team
+ratings and M5 to update the forecast once both teams announce their XIs.
 
 [Decisions](docs/decisions.md) · [Research notes](docs/research.md) · [How I'd use this at Sporting KC](docs/club_workflow.md)
 
@@ -92,6 +92,21 @@ After M4, run `uv run python scripts/validate_lineups.py` and open
 [12 · Personnel](notebooks/12_personnel.ipynb). M5 uses the same sampling
 settings as M4. Rerun to resume completed dates. The comparison and
 lineup revisions are in `outputs/personnel_2025/`.
+
+### Evaluate the selected model on 2026
+
+Run `uv run python scripts/validate_2026.py` and open
+[13 · Final validation](notebooks/13_validation_2026.ipynb). This reads
+the raw matches, team stats, lineups and player stats. It starts with 2024–25 and
+updates after each date in 2026. I compare M4 with league frequencies,
+Elo and M2 on the same fixtures. I also compare M5 with M4 once both
+starting lineups are known. Rerun to resume. All results and cached
+fits stay in `outputs/validation_2026/`, separate from development.
+
+If any fits are flagged, run `uv run python scripts/validate_2026.py --review`.
+This refits only those model dates with longer chains and higher target
+acceptance. The original files stay in place. Notebook 13 shows the
+comparison and uses the revised tables in `validation_2026/review/` when available.
 
 ## Checks
 

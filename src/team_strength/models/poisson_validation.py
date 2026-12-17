@@ -13,6 +13,7 @@ from team_strength.models import npxg, poisson, poisson_fit
 from team_strength.validation import calibration_table, daily_splits, score_predictions
 
 LOW_SCORES = [(0, 0), (1, 0), (0, 1), (1, 1)]
+REVIEW_SAMPLING = {"tune": 3000, "draws": 3000, "target_accept": 0.99}
 
 
 def predict_day(samples, schedule, seed):
@@ -68,7 +69,7 @@ def match_weights(dates, day, half_life):
     return np.exp2(-age / half_life)
 
 
-def fit_day(history, schedule, half_life=None):
+def fit_day(history, schedule, half_life=None, *, review=False):
     day = schedule.match_date.min().normalize()
     if history.match_date.max() >= day:
         raise ValueError("Training must end before the forecast date.")
@@ -76,7 +77,7 @@ def fit_day(history, schedule, half_life=None):
     start = perf_counter()
     weights = None if half_life is None else match_weights(history.match_date, day, half_life)
     use_xg = "home_xgf" in schedule
-    sampling = npxg.SAMPLING if use_xg else {}
+    sampling = REVIEW_SAMPLING if review else (npxg.SAMPLING if use_xg else {})
     with poisson.build_model(history, weights=weights, use_xg=use_xg):
         fit = poisson_fit.sample_model(seed, progressbar=False, **sampling)
     run, diagnostics = poisson_fit.fit_diagnostics(fit, len(history), perf_counter() - start)
@@ -93,6 +94,7 @@ def fit_day(history, schedule, half_life=None):
             usual = predict_day(samples, schedule.assign(lineup_gap=0.0), seed + 1)
             for column in ["p_home", "p_draw", "p_away", "home_rate", "away_rate"]:
                 forecasts[f"usual_{column}"] = usual[column]
+    if sampling:
         run["tune"] = sampling["tune"]
         run["target_accept"] = sampling["target_accept"]
         for metric in ["r_hat", "ess_bulk", "ess_tail"]:
@@ -101,6 +103,7 @@ def fit_day(history, schedule, half_life=None):
                 values = valid[metric]
                 worst = values.idxmax() if metric == "r_hat" else values.idxmin()
                 run[f"{metric}_parameter"] = valid.at[worst, "parameter"]
+    if use_xg:
         for name in coefficients:
             run[name] = samples[name].values.mean()
             run[f"{name}_p05"], run[f"{name}_p95"] = np.quantile(samples[name].values, [0.05, 0.95])
@@ -112,12 +115,23 @@ def fit_day(history, schedule, half_life=None):
     )
 
 
-def walk_forward(sides, cache, half_life=None, *, use_xg=False, lineup_gap=None):
+def walk_forward(sides, cache, half_life=None, *, use_xg=False, lineup_gap=None, season=2025,
+                 review_dates=None):
     """Cache completed days only. Invalidate on changed inputs or model code."""
-    sides = sides.loc[sides.season.isin([2024, 2025])]
+    if season not in (2025, 2026):
+        raise ValueError("Expected 2025 development or 2026 evaluation.")
+    if season == 2026 and half_life is not None:
+        raise ValueError("The 2026 models use equal match weights.")
+    sides = sides.loc[sides.season.between(2024, season)]
     games = forecast_games(sides)
     rows = sides.loc[sides.side.eq("home")].set_index("match_id", drop=False)
     version = sha256(str(half_life).encode())
+    if review_dates is not None:
+        review_dates = set(pd.to_datetime(review_dates))
+        available = set(games.loc[games.season.eq(season), "match_date"])
+        if not review_dates or not review_dates <= available:
+            raise ValueError("Expected review dates from the evaluation season.")
+        version.update(str(REVIEW_SAMPLING).encode())
     if lineup_gap is not None and not use_xg:
         raise ValueError("M5 requires historical npxG.")
     if use_xg:
@@ -133,7 +147,9 @@ def walk_forward(sides, cache, half_life=None, *, use_xg=False, lineup_gap=None)
     for source in [poisson.__file__, poisson_fit.__file__, __file__]:
         version.update(Path(source).read_bytes())
     batches = []
-    for history, schedule in daily_splits(games, 2025):
+    for history, schedule in daily_splits(games, season):
+        if review_dates is not None and schedule.match_date.iloc[0] not in review_dates:
+            continue
         training = rows.loc[history.match_id].reset_index(drop=True)
         if use_xg:
             schedule = schedule.join(features, on="match_id")
@@ -146,7 +162,7 @@ def walk_forward(sides, cache, half_life=None, *, use_xg=False, lineup_gap=None)
             batch = pd.read_parquet(path)
         else:
             print(f"{day} · {len(training)} prior matches · {len(schedule)} forecasts", flush=True)
-            batch = fit_day(training, schedule, half_life)
+            batch = fit_day(training, schedule, half_life, review=review_dates is not None)
             cache.mkdir(parents=True, exist_ok=True)
             temp = path.with_suffix(".tmp")
             batch.to_parquet(temp, index=False)
@@ -177,10 +193,13 @@ def check_fixtures(scored, *benchmarks):
             raise ValueError("Models must share fixtures, outcomes and history cutoffs.")
 
 
-def validation_tables(scored, daily, baseline, elo):
+def validation_tables(scored, daily, baseline, elo, *, m2=None, m5=None):
     """Compare identical fixtures and check the 2024 low-score pattern prospectively."""
-    models = {"M0": baseline, "M1": elo, "M2": scored}
-    check_fixtures(scored, baseline, elo)
+    models = {"M0": baseline, "M1": elo}
+    models.update({"M2": scored} if m2 is None else {"M2": m2, "M4": scored})
+    if m5 is not None:
+        models["M5"] = m5
+    check_fixtures(scored, *models.values())
     comparison = pd.DataFrame([
         {"model": name, "matches": len(frame), "log_loss": frame.log_loss.mean(),
          "brier": frame.brier.mean(), "expected_draws": frame.p_draw.sum(),
@@ -206,10 +225,32 @@ def validation_tables(scored, daily, baseline, elo):
         predicted=("predicted", "mean"), observed=("observed", "mean"),
     ).reset_index()
     paired = scored[["match_id", "match_date", "log_loss"]].merge(
-        elo[["match_id", "log_loss"]], on="match_id", suffixes=("_m2", "_m1")
+        elo[["match_id", "log_loss"]], on="match_id", suffixes=("_model", "_elo")
     )
-    paired["difference"] = paired.log_loss_m2 - paired.log_loss_m1
+    paired["difference"] = paired.log_loss_model - paired.log_loss_elo
     trend = paired.groupby("match_date", as_index=False).difference.sum()
     trend["cumulative_difference"] = trend.difference.cumsum()
-    return {"comparison": comparison, "calibration": calibration, "daily": daily,
-            "low_scores": low, "margins": spread, "trend": trend}
+    tables = {"comparison": comparison, "calibration": calibration, "daily": daily,
+              "low_scores": low, "margins": spread, "trend": trend}
+    if m2 is not None:
+        rows = []
+        comparisons = [("M4", name) for name in ("M0", "M1", "M2")]
+        if m5 is not None:
+            comparisons.append(("M5", "M4"))
+        for candidate, name in comparisons:
+            frame = models[candidate]
+            losses = models[name].set_index("match_id").log_loss
+            delta = frame.log_loss - frame.match_id.map(losses)
+            rows.append({"model": candidate, "benchmark": name, "change": delta.mean(),
+                         "paired_se": paired_se(delta, frame.match_date)})
+        tables["paired"] = pd.DataFrame(rows)
+    return tables
+
+
+def paired_se(change, dates):
+    """Cluster paired loss differences by date, allowing unequal batch sizes."""
+    residuals = (change - change.mean()).groupby(dates).sum()
+    n = len(residuals)
+    if n < 2:
+        return np.nan
+    return np.sqrt(residuals.pow(2).sum() * n / (n - 1)) / len(change)

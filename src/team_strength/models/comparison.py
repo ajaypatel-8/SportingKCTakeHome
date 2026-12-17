@@ -4,8 +4,30 @@ import numpy as np
 import pandas as pd
 
 from team_strength import paths
-from team_strength.models.poisson_validation import check_fixtures
-from team_strength.validation import calibration_table
+from team_strength.models.poisson_validation import check_fixtures, paired_se
+from team_strength.validation import PROBABILITIES, calibration_table
+
+
+def replace_reviewed(original, revised):
+    """Replace complete flagged days and measure changes on the same fixtures."""
+    before = original.loc[original.match_date.isin(revised.match_date)]
+    check_fixtures(before, revised)
+    before = before.set_index("match_id").loc[revised.match_id]
+    after = revised.set_index("match_id")
+    for column in ["home_xgf", "home_xga", "away_xgf", "away_xga", "lineup_gap"]:
+        if column in original and not np.allclose(before[column], after[column], equal_nan=True):
+            raise ValueError(f"Changed forecast inputs for {column}.")
+    shifts = 100 * (after[PROBABILITIES] - before[PROBABILITIES]).abs()
+    changes = pd.DataFrame({
+        "match_date": after.match_date, "mean_abs_pp": shifts.mean(axis=1),
+        "max_abs_pp": shifts.max(axis=1), "loss_change": after.log_loss - before.log_loss,
+    }).groupby("match_date", as_index=False).agg(
+        matches=("loss_change", "size"), mean_abs_pp=("mean_abs_pp", "mean"),
+        max_abs_pp=("max_abs_pp", "max"), loss_change=("loss_change", "mean"),
+    )
+    kept = original.loc[~original.match_id.isin(revised.match_id)]
+    combined = pd.concat([kept, revised], ignore_index=True)
+    return combined.sort_values(["match_date", "match_id"], ignore_index=True), changes
 
 
 def load_m2():
@@ -47,10 +69,7 @@ def comparison_tables(models, diagnostics, *, benchmark="M2"):
         fits = diagnostics[name].assign(model=name)
         daily.append(fits)
         change = frame.log_loss - frame.match_id.map(losses)
-        # Cluster paired loss differences by forecast date, allowing unequal batch sizes.
-        residuals = (change - change.mean()).groupby(frame.match_date).sum()
-        n = len(residuals)
-        se = np.sqrt(residuals.pow(2).sum() * n / (n - 1)) / len(frame)
+        se = paired_se(change, frame.match_date)
         rows.append({
             "model": name, "matches": len(frame), "log_loss": frame.log_loss.mean(),
             f"change_vs_{benchmark.lower()}": change.mean(), "paired_se": se, "brier": frame.brier.mean(),

@@ -94,3 +94,23 @@ def test_forecast_games_omit_margin_and_away_rows():
     games = forecast_games(sides)
     assert games.outcome.tolist() == ["home", "home"]
     assert "goal_diff" not in games
+
+
+def test_selected_elo_carries_ratings_into_2026_and_updates_after_each_date():
+    from team_strength.models.elo import evaluate_selected
+
+    games = fixtures()
+    closing = evaluate_grid(games)[2][20, 0.75][1].groupby("team_id").rating.last()
+    future = games.tail(3).assign(
+        match_id=[6, 7, 8], season=2026,
+        match_date=pd.to_datetime(["2026-02-01", "2026-02-01", "2026-02-02"]),
+    )
+    games = pd.concat([games, future], ignore_index=True)
+    scored = evaluate_selected(games.iloc[::-1])
+    assert scored.history_matches.tolist() == [6, 6, 8]
+    assert scored.home_rating.iloc[0] == pytest.approx(1500 + 0.75 * (closing["A"] - 1500))
+    assert scored.home_rating.iloc[0] == scored.away_rating.iloc[1]
+    games.loc[games.match_id.eq(6), "outcome"] = "home"
+    revised = evaluate_selected(games)
+    pd.testing.assert_frame_equal(scored[PROBABILITIES][:2], revised[PROBABILITIES][:2])
+    assert revised.p_home.iloc[2] > scored.p_home.iloc[2]

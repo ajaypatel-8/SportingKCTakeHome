@@ -8,8 +8,8 @@ from team_strength.models.poisson_validation import check_fixtures
 from team_strength.validation import PROBABILITIES, score_predictions
 
 
-def prematch_gap(sides, lineups, players):
-    rows = appearances(sides, lineups, players)
+def prematch_gap(sides, lineups, players, *, season=2025):
+    rows = appearances(sides, lineups, players, season=season)
     history = rows.loc[rows.obv.notna() & rows.minutes.gt(0)]
     features = lineup_features(sides, rows.loc[rows.starts], history)
     changes = features.pivot(index="match_id", columns="side", values="delta")
