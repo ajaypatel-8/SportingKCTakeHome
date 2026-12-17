@@ -1,18 +1,17 @@
 # MLS team strength
 
-**How good is Sporting KC, and where would I look first to improve the team?**
+I chose to answer option three from the take home assesment, building out a team strength model that allows us to model teams' underlying strength and predict results of future match outcomes. I implemented a sequence of models, testing out a baseline, ELO model, and a Bayesian framework, sticking with the Bayesian result as the final model. Attached in the repository is all of my code, exploratory notebooks, presentation assets, and hypothetical tools and tables we could run with at Sporting KC.
+
+**How good is Sporting KC?**
 
 I rate a team by how many goals I'd expect it to score minus how many I'd
 expect it to concede against an average MLS opponent on neutral ground.
-That puts every team on the same schedule for the comparison.
+That puts every team on the same schedule and venue for comparison.
 
 After the last regular-season match on November 8, 2026, I had Sporting KC
-**30th in MLS at −0.66 goals per match** (90% credible interval −0.91 to −0.43).
-I had the attack 23rd at 1.37 goals scored and the defense 30th at 2.03 conceded.
+**30th in MLS at −0.66 goals per match** (90% credible interval −0.91 to −0.43). There attack came in at 23rd at 1.37 goals scored and the defense 30th at 2.03 goals conceded. 
 
-I'd start with video from the last eight away games. Sporting KC allowed
-1.95 non-penalty expected goals per game. Those opponents averaged 1.44
-at home against everyone else. [Here's what I'd ask the staff to review](docs/club_workflow.md).
+The last eight away games from Sporting KC stood out to me, where they allowed 1.95 non-penalty xG per game. Those opponents had been averaging 1.44 npxG at home against everyone else. [More info here](docs/club_workflow.md).
 
 ## How well did the ratings predict results?
 
