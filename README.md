@@ -1,5 +1,14 @@
 # MLS team strength
 
+[Download the dashboard (ZIP, 2.5 MB)](https://github.com/ajaypatel-8/SportingKCTakeHome/raw/refs/heads/main/presentation/SportingKC.zip)
+
+Unzip the file and open `SportingKC.html` in a browser. It works offline.
+Try comparing Sporting KC and St. Louis City, then switch to Match Simulator
+to see how playing at home changes the forecast.
+
+The public version leaves out match replays, match-level trends and the
+video review table to keep the supplied match data private.
+
 I chose Option 3 of the take-home assessment. I wanted to estimate each
 MLS team's underlying strength and see how well those ratings could
 predict future match results.
@@ -92,7 +101,7 @@ as `data/raw/market/USA.csv` and run `uv run python scripts/compare_market.py`.
 Odds only enter this comparison.
 
 After fitting the ratings and running both exploration scripts above, build the
-offline dashboard with `uv run python scripts/build_dashboard.py`.
+full dashboard with `uv run python scripts/build_dashboard.py`.
 Open `outputs/SportingKC.html` in a browser.
 The league overview includes market ranks and points if you've run the market
 comparison. Club Comparison uses paired M4 draws to estimate how likely
