@@ -11,20 +11,26 @@ and none at home. What cover did they have behind the ball when they lost
 possession? I'd check the same patterns against Minnesota, where transition
 xG conceded went up. Venue and personnel changed across these meetings.
 
-![Proposed club view with ratings, season splits and a lineup revision](club_view.svg)
+## What changes when the lineups come out?
 
-The [season splits](../notebooks/02_exploratory_analysis.ipynb) are real.
-The rating and match forecast are examples. The current pipeline runs locally.
-Here's how I'd set this up for the club.
+Here's how I'd have briefed the staff for the March 15, 2026 game at LA
+Galaxy. I used matches through March 14 to rate the teams and players.
 
-## What staff would see
+| Forecast | LA win | Draw | Sporting KC win |
+| --- | ---: | ---: | ---: |
+| Before lineups (M4) | 57.9% | 19.9% | 22.2% |
+| Usual lineups (M5) | 57.9% | 19.9% | 22.2% |
+| Recorded starters (M5) | 52.1% | 21.1% | 26.8% |
 
-- **Weekly review.** Compare each club against the same neutral opponent.
-  Show expected goals for and against, the difference and a 90% credible
-  interval calculated from paired draws.
-- **Matchday.** Show the original forecast alongside the revision once both
-  lineups arrive. Coaches could try other selections. Those scenarios can't
-  tell us the causal effect of swapping a player.
+LA was still the favorite. The two starting XIs together moved Sporting
+KC's win probability up 4.6 percentage points. I compare the two M5 rows
+to keep the fitted model fixed. That change can't tell me what a single
+player was worth or what would have happened with a different selection.
+
+Sporting KC won 2–1. I'd judge the update across [all 510 matches](../notebooks/13_validation_2026.ipynb)
+before using it in a matchday meeting. To reproduce this example, look up
+match `4037621` in the 2026 M4 and M5 prediction files. The M5 columns
+starting with `usual_p_` set the lineup difference to zero.
 
 ## How I'd update it
 
