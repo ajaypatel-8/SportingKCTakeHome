@@ -76,6 +76,13 @@ Run `uv run python scripts/run_eda.py` to refresh just the exploratory tables.
 I use the first 17 matches to predict scoring over the last 17 and check
 whether any one stat adds enough to justify another walk-forward test.
 
+### Explore starting lineups
+
+After M4, run `uv run python scripts/explore_lineups.py` and open
+[11 · Starting lineups](notebooks/11_lineups.ipynb). I check how stable
+player OBV is and whether changes in the starting XI help explain M4's
+2025 forecast errors. The script saves tables in `outputs/lineups_2025/`.
+
 ## Checks
 
 Run `uv run pytest` and `uv run ruff check .` for tests and linting.

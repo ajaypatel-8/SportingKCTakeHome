@@ -228,11 +228,25 @@ Those gains were too small to justify another walk-forward test on this
 evidence. I didn't fit M4b. I'll look at chances conceded in transition
 when I dig into Sporting KC's defense.
 
-### What would I test next?
+### Do lineup changes explain where M4 misses?
 
-1. **Lineups.** Compare the original forecast with a revision after both
-   starting lineups are known. Use prior player data only. Fall back to the
-   team forecast for incomplete lineups and report coverage. Keep hypothetical
-   swaps separate from the forecasts I score.
-2. **Low scores.** Check whether a scoreline adjustment helps overall
-   forecasts. The 2024 excess of predicted 1–0 wins didn't repeat in 2025.
+**I'll test one lineup adjustment in M5.** Among outfield players with at
+least 900 minutes in the same role each year, year-to-year correlations
+for total OBV per 90 ranged from 0.54 to 0.69. Defensive action OBV was
+close to zero across roles, so I'll hold off on splitting attack and defense.
+
+I [compared each starting XI](../notebooks/11_lineups.ipynb) with the club's
+previous ten, using fewer when necessary. I rated both today's and past
+starters using only earlier dates, shrinking OBV per 90 toward the position
+average with 900 minutes of prior weight. All 1,020 lineups were complete.
+San Diego's debut was the only match without a prior XI.
+
+Across 509 matches, the home team's relative lineup advantage had a weak
+correlation with actual minus expected home goal difference (0.068).
+In the top fifth, home teams beat M4's forecast by 0.31 goals per match
+on average. Across the other four fifths the correlation was just 0.002.
+The pattern was uneven, so I'll test a single coefficient without a cutoff.
+
+I'll compare M5 with M4 on all 510 matches, assuming both XIs were known
+before kickoff. I'll keep M4's forecast if either lineup or its history
+is missing. Hypothetical swaps stay separate from scored forecasts.
