@@ -91,13 +91,17 @@ For the market comparison, save [Football-Data's USA CSV](https://www.football-d
 as `data/raw/market/USA.csv` and run `uv run python scripts/compare_market.py`.
 Odds only enter this comparison.
 
-Run `uv run python scripts/build_dashboard.py` after fitting the ratings
-and open `outputs/SportingKC.html` in a browser. The dashboard works offline.
+After fitting the ratings and running both exploration scripts above, build the
+offline dashboard with `uv run python scripts/build_dashboard.py`.
+Open `outputs/SportingKC.html` in a browser.
 The league overview includes market ranks and points if you've run the market
 comparison. Club Comparison uses paired M4 draws to estimate how likely
 one club is to be stronger than another. The Match Simulator precomputes
 all 435 pairings at three venues using the final M4 fit. Match replays
 show the original 2026 forecasts before and after accounting for lineups.
+Team Analysis splits attacking and defensive gaps into shot volume and chance
+quality. Filter matches by venue, formation or season half. The opponent
+benchmark uses the full season for retrospective review only.
 
 ### Where to look
 

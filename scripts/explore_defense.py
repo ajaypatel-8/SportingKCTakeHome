@@ -1,4 +1,4 @@
-"""Build Sporting KC defensive comparisons for notebook 16."""
+"""Build MLS club profiles and Sporting KC defensive comparisons for notebook 16."""
 
 from team_strength import paths
 from team_strength.analysis.defense import defense_tables

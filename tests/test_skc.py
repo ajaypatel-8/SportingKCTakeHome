@@ -3,7 +3,29 @@ import json
 import pandas as pd
 import pytest
 
-from team_strength.analysis.skc import schedule_context, selections
+from team_strength.analysis.skc import match_review, schedule_context, selections
+
+
+def test_match_review_uses_each_opponents_other_games_and_own_starting_shape():
+    games = pd.DataFrame([
+        (match, team, opponent, venue)
+        for match, (home, away) in enumerate([("A", "B"), ("A", "C"), ("B", "A"),
+                                             ("B", "C"), ("C", "A"), ("C", "B")])
+        for team, opponent, venue in [(home, away, "home"), (away, home, "away")]
+    ], columns=["match_id", "team_id", "opponent_team_id", "side"])
+    games = games.assign(match_date=games.match_id, npxg_for=games.match_id + 1,
+                         transition_for=0.2, goals_for=1, goals_against=1, goal_diff=0,
+                         npxg_against=1, npxg_diff=0, shots=10, transition=0.2)
+    lineups = games[["match_id", "team_id"]].assign(
+        positions='[{"start_reason":"Starting XI"}]',
+        formations='[{"reason":"Starting XI","formation":433}]',
+    )
+    lineups.loc[0, "formations"] = '[{"reason":"Starting XI","formation":442}]'
+    review = match_review(games.iloc[::-1], lineups).set_index(["match_id", "team_id"])
+    assert review.loc[(0, "A"), "usual_npxg"] == 6
+    assert review.loc[(0, "B"), "usual_npxg"] == 2
+    assert review.loc[(0, "A"), "formation"] == "4-4-2"
+    assert review.loc[(0, "B"), "formation"] == "4-3-3"
 
 
 def test_schedule_uses_opponent_venue_and_excludes_both_skc_meetings():

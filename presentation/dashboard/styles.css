@@ -176,3 +176,63 @@ details p { max-width:85ch }
   .outcomes b { font-size:22px }
   #score-grid td { height:38px }
 }
+
+/* Team analysis */
+#analysis-name,.analysis-controls { display:flex; align-items:center; gap:14px }
+#analysis-name img { width:44px; height:44px }
+.analysis-controls select { display:block; margin-top:4px }
+#period { min-width:136px }
+.analysis-body section { min-width:0 }
+.profile-table { margin:16px 0 10px; overflow-x:auto }
+.profile-table th { position:static }
+.profile-table th:first-child { text-align:left }
+.profile-table tbody th { font-weight:500; background:white; color:var(--ink); font-size:13px }
+.profile-table td:nth-child(2) { font-weight:bold }
+.profile-table td:nth-child(3) { color:var(--muted) }
+.profile-table td:last-child { width:37% }
+#profile-rows tr:nth-child(4) > *,#profile-rows tr:last-child > * { border-top:1px solid var(--blue) }
+.pct { display:grid; grid-template-columns:1fr 32px; align-items:center; margin-left:6px }
+.pct span { position:relative; background:var(--rule); height:3px }
+.pct span:before,.split-axis:before { content:""; position:absolute; width:1px; height:15px; left:50%; top:50%; transform:translateY(-50%); background:#93a5b6 }
+.pct i { position:absolute; top:50%; transform:translate(-50%,-50%); background:var(--ink); border-radius:50%; width:9px; height:9px }
+.pct-axis { display:flex; justify-content:space-between; margin:0 23px 0 2px; font-weight:400; font-size:11px }
+#breakdown>div { display:grid; grid-template-columns:110px 1fr 52px 1fr 52px; align-items:center; gap:8px; height:44px; border-bottom:1px solid var(--rule) }
+#breakdown strong { grid-column:span 2; color:var(--muted); font-size:13px }
+#breakdown>div:last-child { font-weight:600 }
+#breakdown b { text-align:right }
+.split-axis { position:relative; height:12px }
+.split-axis:before { height:44px }
+.split-axis i { position:absolute; height:100%; background:var(--blue) }
+#breakdown>div:last-child i { background:var(--ink) }
+#stopping { display:grid; grid-template-columns:repeat(3,1fr); margin:14px 0; font-size:13px; color:var(--muted) }
+#stopping b { display:block; color:var(--ink); font-size:24px }
+.season-review .intro { margin-bottom:12px }
+.season-review label select { display:block; margin-top:4px; min-width:140px }
+.season-review label { margin:0 }
+.season-review .analysis-controls { align-items:end; flex-wrap:wrap }
+.season-review button { color:var(--ink); border:1px solid var(--blue); padding:6px 12px; white-space:nowrap }
+.season-review button[aria-pressed=true] { background:var(--ink); color:white }
+.season-review p { font-size:13px }
+#season-chart,.review-scroll,#breakdown { overflow-x:auto }
+#season-chart svg { min-width:760px; max-height:none }
+#season-chart rect { fill:transparent; cursor:pointer }
+#season-chart rect.active { fill:var(--blue); fill-opacity:.22 }
+#season-chart .mean { stroke-width:1.5; stroke:#536d83 }
+#trend-legend,#kc-review { display:flex; gap:18px; align-items:center }
+#trend-legend { flex-wrap:wrap; font-size:13px; color:var(--muted) }
+#trend-legend span:first-child { color:var(--accent) }
+#game-detail,#review-count { color:var(--ink); font-weight:600; padding:10px 0 }
+#kc-review:not([hidden]) { display:flex; justify-content:space-between; color:var(--ink); background:#edf4fa; padding:14px }
+#kc-review[hidden] { display:none }
+.review-scroll { max-height:440px }
+.review-scroll th:nth-child(-n+4),#review-games td:nth-child(-n+4) { text-align:left }
+#review-games span { display:flex; gap:8px; align-items:center; font-weight:600 }
+#review-games tr:hover { background:#f1f6fa }
+@media(max-width:680px) {
+  .analysis-controls { margin-top:15px; flex-wrap:wrap }
+  #analysis-name { font-size:26px }
+  .analysis-body { grid-template-columns:minmax(0,1fr) }
+  #breakdown>div { min-width:330px; grid-template-columns:85px 1fr 40px 1fr 40px; font-size:12px; gap:4px }
+  .season-review label,#kc-review button { margin-top:10px }
+  #kc-review:not([hidden]) { display:block }
+}

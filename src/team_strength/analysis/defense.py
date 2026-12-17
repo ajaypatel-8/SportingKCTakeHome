@@ -13,8 +13,9 @@ TEAM_STATS = {
     "own_goals": "own_goals",
 }
 KEEPER_STATS = {"player_match_npot_psxg_faced": "psxg", "player_match_gsaa": "gsaa"}
-RATES = ["shots", "npxg_against", "open_play", "set_piece", "transition", "corners",
-         "goals_against", "psxg", "gsaa", "penalties", "own_goals", "np_goals"]
+RATES = ["np_shots", "npxg_for", "shots", "npxg_against", "open_play", "set_piece",
+         "transition", "corners", "goals_against", "psxg", "gsaa", "penalties",
+         "own_goals", "np_goals"]
 
 
 def defensive_matches(sides, teams, players):
@@ -41,6 +42,7 @@ def summarize(rows):
     grouped = rows.groupby(keys)
     table = grouped[RATES].mean()
     table["matches"] = grouped.size()
+    table["quality_for"] = table.npxg_for / table.np_shots.replace(0, np.nan)
     table["quality"] = table.npxg_against / table.shots.replace(0, np.nan)
     table["post_shot_change"] = table.psxg - table.npxg_against
     table["above_psxg"] = table.np_goals - table.psxg

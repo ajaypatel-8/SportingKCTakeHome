@@ -16,7 +16,7 @@
     <a href="#league" aria-current="page">League Overview</a>
     <a href="#comparison">Club Comparison</a>
     <a href="#simulator">Match Simulator</a>
-    <a href="#sporting">Sporting KC</a>
+    <a href="#analysis">Team Analysis</a>
     <a href="#performance">Model Performance</a>
   </div>
 </nav>
@@ -163,9 +163,108 @@
       effect on the forecast and cannot isolate an individual player’s contribution.</p>
     </details>
   </section>
-  <section data-page="sporting" hidden>
-    <h1>Sporting KC</h1>
-    <p>What changed in our defense at home, and where did we still struggle on the road?</p>
+  <section data-page="analysis" hidden>
+    <div class="intro compare-intro">
+      <div>
+        <h1 id="analysis-name"></h1>
+        <p id="analysis-rating"></p>
+      </div>
+      <div class="analysis-controls">
+        <label>Club<select id="analysis-club"></select></label>
+        <label>Match sample<select id="period">
+          <option>Full season</option><option>First 17</option><option>Last 17</option>
+        </select></label>
+      </div>
+    </div>
+    <div class="pair-body analysis-body">
+      <section>
+        <h2>Performance vs. MLS</h2>
+        <p id="sample-info"></p>
+        <div class="profile-table">
+          <table>
+            <thead><tr><th>Metric</th><th>Club</th><th>MLS</th><th>League percentile →
+              <span class="pct-axis"><span>0</span><span>50</span><span>100</span></span>
+            </th></tr></thead>
+            <tbody id="profile-rows"></tbody>
+          </table>
+        </div>
+        <p>Farther right is better. Shot counts and expected goals (npxG) exclude penalties.
+        Transition and set-piece figures use the provider’s xG categories.</p>
+      </section>
+      <section>
+        <h2>Where do we differ from MLS?</h2>
+        <p>Non-penalty expected goals per match above or below the MLS average.</p>
+        <div id="breakdown"></div>
+        <p>Positive values mean more npxG than average. Higher is better for creation,
+        lower is better for chances conceded.</p>
+        <h3>Shot stopping <small>Sample totals · penalties and own goals excluded</small></h3>
+        <div id="stopping"></div>
+        <p>Post-shot expected goals (PSxG) account for shot placement. A positive total means
+        the keepers conceded fewer goals than expected from the shots they faced.</p>
+      </section>
+    </div>
+    <details>
+      <summary>How to read this profile</summary>
+      <p>The header shows the final model rating against an average opponent on neutral ground.
+      Changing the sample updates the observed match statistics below. Each club contributes
+      its own first 17, last 17 or all 34 regular-season games. These comparisons do not adjust
+      for the opponents faced.</p>
+      <p>We pool shots to calculate npxG per shot. To split each gap, we multiply
+      the difference in shot count by the average of the club and league shot qualities,
+      then multiply the difference in quality by the average shot count. Figures are rounded.</p>
+      <p>Percentiles run from 0 for last to 100 for first, with tied clubs sharing a rank.
+      Shot stopping excludes penalties and own goals. It combines every keeper who played.</p>
+    </details>
+    <section class="pair-history season-review">
+      <div class="intro compare-intro">
+        <div><h2>Season trends</h2><p id="trend-sample"></p></div>
+        <label>Metric<select id="trend-metric">
+          <option value="npxg_diff">npxG difference</option>
+          <option value="npxg_for">npxG created</option>
+          <option value="npxg_against">npxG conceded</option>
+          <option value="transition">Transition xG conceded</option>
+          <option value="shots">Non-penalty shots faced</option>
+          <option value="goal_diff">Goal difference</option>
+          <option value="rating">Pre-match strength</option>
+        </select></label>
+      </div>
+      <div id="trend-legend"></div>
+      <div id="season-chart"></div>
+      <p id="game-detail" aria-live="polite"></p>
+      <p>Diamonds mark changes in starting formation from the previous match.
+      Select a match to see the opponent, result and formation.</p>
+    </section>
+    <section class="pair-history season-review">
+      <div class="intro compare-intro">
+        <div><h2>Match review</h2><p>Filter the table to find games for video review.</p></div>
+        <div class="analysis-controls">
+          <label>Period<select id="review-period"><option>Full season</option>
+            <option>First 17</option><option>Last 17</option></select></label>
+          <label>Venue<select id="review-venue"><option value="">All venues</option>
+            <option value="home">Home</option><option value="away">Away</option></select></label>
+          <label>Starting formation<select id="review-shape"></select></label>
+          <button id="reset-review">Reset</button>
+        </div>
+      </div>
+      <div id="kc-review">
+        <div><strong>Sporting KC · Video review</strong>
+          <p>After we lost possession, who covered the first forward pass? Compare our numbers
+          behind the ball against St. Louis and Minnesota, home and away.</p></div>
+        <button id="video-games" aria-pressed="false">Show four matches</button>
+      </div>
+      <p id="review-count" aria-live="polite"></p>
+      <div class="review-scroll">
+        <table>
+          <thead><tr><th>Date</th><th>Opponent</th><th>Venue</th><th>Formation</th>
+            <th>Result</th><th>npxG for</th><th>npxG against</th><th>Opponent usual</th>
+            <th>Gap</th><th>Transition xG against</th></tr></thead>
+          <tbody id="review-games"></tbody>
+        </table>
+      </div>
+      <p>Opponent usual is their average npxG at the same venue type (home or away) against
+      other clubs across the full season. A positive gap means they created more against us.
+      This retrospective comparison uses the full schedule and never enters a forecast.</p>
+    </section>
   </section>
   <section data-page="performance" hidden>
     <h1>Model performance</h1>
@@ -177,6 +276,8 @@
 </main>
 <script type="application/json" id="data"><!-- DATA --></script>
 <script type="application/json" id="matchups"><!-- MATCHUPS --></script>
+<script type="application/json" id="profiles"><!-- PROFILES --></script>
+<script type="application/json" id="review-data"><!-- REVIEW --></script>
 <script type="application/json" id="history-data"><!-- REPLAYS --></script>
 <script>
 /* JS */

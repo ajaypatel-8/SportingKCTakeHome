@@ -9,7 +9,24 @@ from team_strength.visualization.dashboard import (
     matchups,
     pairwise_comparisons,
     replays,
+    review_series,
 )
+
+
+def test_review_smoothing_stays_within_club_and_uses_no_future_matches():
+    review = pd.DataFrame({
+        "team_id": [1] * 6 + [2] * 6, "game": list(range(1, 7)) * 2,
+        "match_id": list(range(100, 106)) * 2,
+        "npxg_for": [1, 2, 3, 4, 5, 12] + [8] * 6,
+        "npxg_against": 1, "npxg_diff": 0, "transition": 0, "shots": 10, "goal_diff": 0,
+    })
+    history = review.assign(model="M4", season=2026, rating=review.team_id / 10)
+    games = review_series(review.iloc[::-1], history, 2026)
+    assert games.loc[games.game.lt(5), "npxg_for_5"].isna().all()
+    assert games.loc[games.game.eq(5), "npxg_for_5"].tolist() == [3, 8]
+    assert games.loc[games.game.eq(6), "rating"].tolist() == [0.1, 0.2]
+    with pytest.raises(ValueError, match="Incomplete"):
+        review_series(review, history.iloc[1:], 2026)
 
 
 def test_league_change_uses_pre_match_18_and_keeps_models_separate():

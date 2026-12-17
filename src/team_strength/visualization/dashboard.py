@@ -4,7 +4,57 @@ import numpy as np
 import pandas as pd
 from scipy.stats import skellam
 
+from team_strength.analysis.defense import split_gap
 from team_strength.models.poisson import adjusted_effects
+
+
+def team_profiles(clubs, comparison, season):
+    """Compare each club with the league in the same stretch of its schedule."""
+    higher = ["npxg_for", "np_shots", "quality_for", "gsaa"]
+    lower = ["npxg_against", "shots", "quality", "transition", "set_piece"]
+    metrics = higher + lower
+    rows = clubs.loc[clubs.season.eq(season),
+                     ["team_id", "period", "matches", "psxg", "np_goals", *metrics]].copy()
+    league = comparison.loc[
+        comparison.season.eq(season) & comparison.team_id.eq("MLS")
+    ].set_index("period")
+    baseline = league.loc[rows.period, metrics].reset_index(drop=True)
+    rows = rows.reset_index(drop=True)
+    if rows[metrics].isna().any().any() or baseline.isna().any().any():
+        raise ValueError("Incomplete club or MLS performance metrics.")
+
+    def breakdown(keys):
+        def inputs(frame):
+            return frame[keys].set_axis(["shots", "quality", "npxg_against"], axis=1)
+
+        gap = split_gap(inputs(rows), inputs(baseline))[["volume", "quality", "gap"]]
+        if not np.allclose(gap.volume + gap.quality, gap.gap):
+            raise ValueError("Shot volume and quality must sum to the gap against MLS.")
+        return gap.rename(columns={"quality": "quality_gap"})
+
+    defense = breakdown(["shots", "quality", "npxg_against"])
+    attack = breakdown(["np_shots", "quality_for", "npxg_for"]).add_prefix("attack_")
+    # Best = 100, worst = 0. Tied teams share the midpoint of their ranks.
+    oriented = rows[metrics].copy()
+    oriented[lower] = -oriented[lower]
+    ranks = oriented.groupby(rows.period).rank(method="average")
+    counts = rows.groupby("period").team_id.transform("size")
+    pct = (ranks - 1).div(counts - 1, axis=0) * 100
+    return pd.concat([rows, baseline.add_prefix("mls_"), pct.add_suffix("_pct"),
+                      defense, attack], axis=1)
+
+
+def review_series(review, history, season):
+    """Attach forecasts by match and club, then smooth over completed games only."""
+    keys = ["match_id", "team_id"]
+    ratings = history.loc[history.model.eq("M4") & history.season.eq(season), keys + ["rating"]]
+    games = review.merge(ratings, on=keys, how="outer", validate="1:1")
+    games = games.sort_values(["team_id", "game"], ignore_index=True)
+    if games.isna().any().any():
+        raise ValueError("Incomplete match review or pre-match rating.")
+    metrics = ["npxg_for", "npxg_against", "npxg_diff", "transition", "shots", "goal_diff"]
+    rolling = games.groupby("team_id")[metrics].transform(lambda s: s.rolling(5).mean())
+    return games.join(rolling.add_suffix("_5"))
 
 
 def club_effects(clubs, features, draws):
