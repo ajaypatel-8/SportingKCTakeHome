@@ -102,6 +102,8 @@ show the original 2026 forecasts before and after accounting for lineups.
 Team Analysis splits attacking and defensive gaps into shot volume and chance
 quality. Filter matches by venue, formation or season half. The opponent
 benchmark uses the full season for retrospective review only.
+Model Performance compares 2026 forecast scores, calibration and observed
+goal differences across five groups of pre-match rating gaps.
 
 ### Where to look
 

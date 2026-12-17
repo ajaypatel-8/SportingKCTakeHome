@@ -267,10 +267,63 @@
     </section>
   </section>
   <section data-page="performance" hidden>
-    <h1>Model performance</h1>
-    <p>How well did our forecasts hold up against Elo and closing odds across 510 matches?</p>
+    <div class="intro">
+      <div>
+        <h1>Model performance</h1>
+        <p>All 510 regular-season matches in 2026. We chose the model in 2025 and updated
+        ratings before each matchday using only earlier results.</p>
+      </div>
+    </div>
+    <div class="pair-body performance-body">
+      <section>
+        <h2>Forecast accuracy</h2>
+        <p>Both scores measure errors in home win, draw and away win probabilities. Lower is better.</p>
+        <table>
+          <thead><tr><th>Forecast</th><th>Log loss</th><th>Brier score</th></tr></thead>
+          <tbody id="scores"></tbody>
+        </table>
+        <p>We dropped M3 before the 2026 test. Giving older matches less weight increased
+        log loss relative to M2 at all three decay rates we tested in 2025.</p>
+        <p>M4 finished close to Elo and gives us separate attack and defense ratings.
+        M5 showed a modest improvement when both lineups were available.</p>
+        <p id="market-note" hidden>Closing odds scored best. They can reflect later information
+        and served only as a benchmark.</p>
+      </section>
+      <section>
+        <div class="calibration-heading">
+          <h2>M4 calibration</h2>
+          <select id="outcome" aria-label="Outcome for calibration">
+            <option value="home">Home win</option>
+            <option value="draw">Draw</option>
+            <option value="away">Away win</option>
+          </select>
+        </div>
+        <p>How often did the outcome occur when we gave it a similar probability?</p>
+        <table>
+          <thead><tr><th>Probability range</th><th>Matches</th><th>Forecast</th><th>Observed</th></tr></thead>
+          <tbody id="calibration"></tbody>
+        </table>
+        <p id="calibration-note" aria-live="polite"></p>
+        <p id="draw-note"></p>
+      </section>
+    </div>
+    <section class="pair-history">
+      <h2>Did stronger teams perform better?</h2>
+      <p>We sorted matches by the home team’s pre-match rating minus the away team’s
+      and split them into five equal groups. Bars show the actual home goal difference per
+      match. Light blue dots show M4’s average prediction for those same matches.</p>
+      <div id="margin-chart"></div>
+      <p id="margin-note"></p>
+    </section>
+    <details>
+      <summary>How we scored the forecasts</summary>
+      <p>Log loss penalizes confident misses heavily. The Brier score sums squared errors across
+      the three possible outcomes. We average each score over the same matches.</p>
+      <p>Calibration compares the average forecast in each 10-percentage-point range with
+      the fraction of matches where that outcome occurred. Small groups can swing sharply
+      with a single result.</p>
+    </details>
   </section>
-  <p id="preview" hidden>Section in development · <a href="#league">Return to league overview</a></p>
   <footer>Sporting Kansas City &nbsp; / &nbsp; Analytics prototype · Ajay Patel
     <span><span id="sources"></span> · <a href="https://www.espn.com/soccer/teams/_/league/usa.1">Crests via ESPN</a></span></footer>
 </main>
@@ -279,6 +332,7 @@
 <script type="application/json" id="profiles"><!-- PROFILES --></script>
 <script type="application/json" id="review-data"><!-- REVIEW --></script>
 <script type="application/json" id="history-data"><!-- REPLAYS --></script>
+<script type="application/json" id="performance-data"><!-- PERFORMANCE --></script>
 <script>
 /* JS */
 showPage();

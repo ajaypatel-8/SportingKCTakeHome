@@ -210,7 +210,6 @@ function showPage() {
   for (const page of document.querySelectorAll("[data-page]")) {
     page.hidden = page.dataset.page !== name;
   }
-  el("preview").hidden = name !== "performance";
   if (name === "analysis") showAnalysis();
   if (name === "comparison" || name === "simulator") {
     el("second-label").textContent = name === "simulator" ? "Opponent" : "Compare with";

@@ -48,6 +48,22 @@ def main():
         validation = validation / "review"
     predictions = validation / "predictions"
     history = replays(pd.read_csv(predictions / "M4.csv"), pd.read_csv(predictions / "M5.csv"))
+    scores = pd.read_csv(validation / "comparison.csv")
+    m4 = scores.set_index("model").loc["M4"]
+    scores = scores[["model", "matches", "log_loss", "brier"]]
+    benchmark = market.with_name("scores.csv")
+    if market.exists() and benchmark.exists():
+        odds = pd.read_csv(benchmark)
+        scores = pd.concat([scores, odds.loc[odds.model.eq("Closing market"), scores.columns]])
+    if not scores.matches.eq(len(history)).all():
+        raise ValueError("Performance scores and match replays must cover the same season.")
+    calibration = pd.read_csv(validation / "calibration.csv")
+    performance = {
+        "draws": [round(m4.expected_draws), int(m4.actual_draws)],
+        "scores": scores.to_dict("records"),
+        "calibration": calibration.loc[calibration.model.eq("M4")].to_dict("records"),
+        "margins": pd.read_csv(validation / "margins.csv").to_dict("records"),
+    }
     clubs["comparisons"] = clubs.team_id.map(pairs)
     assets = paths.ROOT / "presentation" / "dashboard"
     clubs["crest"] = [
@@ -58,7 +74,7 @@ def main():
     ]
     page = (assets / "index.html").read_text(encoding="utf-8")
     page = page.replace("/* CSS */", (assets / "styles.css").read_text(encoding="utf-8"))
-    scripts = ["dashboard.js", "comparison.js", "simulator.js", "analysis.js"]
+    scripts = ["dashboard.js", "comparison.js", "simulator.js", "analysis.js", "performance.js"]
     code = "\n".join((assets / name).read_text(encoding="utf-8") for name in scripts)
     page = page.replace("/* JS */", code)
     data = clubs.to_json(orient="records", double_precision=6).replace("<", r"\u003c")
@@ -66,6 +82,7 @@ def main():
     page = page.replace("<!-- PROFILES -->", profiles.to_json(orient="records", double_precision=6))
     page = page.replace("<!-- REVIEW -->", review.to_json(orient="records", double_precision=6))
     page = page.replace("<!-- REPLAYS -->", history.to_json(orient="records", double_precision=6))
+    page = page.replace("<!-- PERFORMANCE -->", json.dumps(performance, allow_nan=False))
     output = paths.OUTPUTS / "SportingKC.html"
     output.write_text(page.replace("<!-- DATA -->", data), encoding="utf-8")
     print(f"{len(clubs)} clubs · {output}")

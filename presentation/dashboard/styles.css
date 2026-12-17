@@ -16,8 +16,6 @@ nav a { padding:13px 0 10px; border-bottom:3px solid transparent; color:var(--mu
 nav a:hover { color:var(--ink); border-color:var(--blue) }
 nav a[aria-current] { color:var(--ink); border-color:currentColor }
 [data-page] { margin-top:24px }
-#preview { margin:24px 0 80px; font-size:13px }
-#preview a { color:var(--ink) }
 .mast small,footer>span,.legend span:last-child { margin-left:auto }
 footer a { color:inherit }
 h2,td button { display:flex; align-items:center; gap:8px }
@@ -235,4 +233,25 @@ details p { max-width:85ch }
   #breakdown>div { min-width:330px; grid-template-columns:85px 1fr 40px 1fr 40px; font-size:12px; gap:4px }
   .season-review label,#kc-review button { margin-top:10px }
   #kc-review:not([hidden]) { display:block }
+}
+
+/* Model performance */
+.performance-body section { min-width:0; overflow-x:auto }
+.performance-body table { margin:16px 0; white-space:normal }
+.performance-body th { position:static }
+.performance-body :is(th,td):first-child { text-align:left; color:inherit }
+.performance-body .featured { font-weight:600; color:var(--ink); background:#deecf9 }
+.calibration-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px }
+#outcome { min-width:120px; padding:4px }
+#draw-note { color:var(--ink); font-weight:600 }
+#margin-chart { margin:16px 0 }
+.margin-row { display:grid; grid-template-columns:150px 1fr 76px 58px; gap:14px; align-items:center; height:35px; font-size:13px }
+.margin-row div { position:relative; height:14px }
+.margin-row div:before { content:""; position:absolute; left:var(--zero); top:-10px; height:35px; width:1px; background:#8ba0b6 }
+.margin-row i { position:absolute; background:var(--ink); height:100% }
+.margin-row div span { position:absolute; top:50%; transform:translate(-50%,-50%); width:13px; height:13px; border-radius:50%; background:var(--blue); border:2px solid white; box-shadow:0 0 0 1px var(--ink) }
+.margin-row b { text-align:right; color:var(--ink) }
+@media(max-width:680px) {
+  .performance-body { grid-template-columns:minmax(0,1fr) }
+  .margin-row { grid-template-columns:66px 1fr 58px 42px; gap:8px; height:42px; font-size:12px }
 }
