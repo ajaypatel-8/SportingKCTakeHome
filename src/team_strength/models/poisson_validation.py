@@ -9,7 +9,7 @@ import pandas as pd
 from scipy.stats import skellam
 
 from team_strength.data.preparation import forecast_games
-from team_strength.models import poisson, poisson_fit
+from team_strength.models import npxg, poisson, poisson_fit
 from team_strength.validation import calibration_table, daily_splits, score_predictions
 
 LOW_SCORES = [(0, 0), (1, 0), (0, 1), (1, 1)]
@@ -35,6 +35,10 @@ def predict_day(samples, schedule, seed):
     for game in schedule.itertuples(index=False):
         ah, dh = effects[game.home_team_id]
         aa, da = effects[game.away_team_id]
+        if "beta_att" in samples:
+            betas = samples.beta_att.values, samples.beta_def.values
+            ah, dh = poisson.adjusted_effects(ah, dh, *betas, game.home_xgf, game.home_xga)
+            aa, da = poisson.adjusted_effects(aa, da, *betas, game.away_xgf, game.away_xga)
         venue = 0 if game.neutral_ground else h / 2
         home = np.exp(mu + venue + ah - da)
         away = np.exp(mu - venue + aa - dh)
@@ -68,30 +72,54 @@ def fit_day(history, schedule, half_life=None):
     seed = int(day.strftime("%Y%m%d"))
     start = perf_counter()
     weights = None if half_life is None else match_weights(history.match_date, day, half_life)
-    with poisson.build_model(history, weights=weights):
-        fit = poisson_fit.sample_model(seed, progressbar=False)
-    run, _ = poisson_fit.fit_diagnostics(fit, len(history), perf_counter() - start)
+    use_xg = "home_xgf" in schedule
+    sampling = npxg.SAMPLING if use_xg else {}
+    with poisson.build_model(history, weights=weights, use_xg=use_xg):
+        fit = poisson_fit.sample_model(seed, progressbar=False, **sampling)
+    run, diagnostics = poisson_fit.fit_diagnostics(fit, len(history), perf_counter() - start)
     samples = fit["posterior"].to_dataset().stack(sample=("chain", "draw"))
     forecasts = predict_day(samples, schedule, seed + 1)
+    label = "poisson" if weights is None else f"poisson_{half_life}d"
+    if use_xg:
+        label = "poisson_npxg"
+        run["tune"] = sampling["tune"]
+        run["target_accept"] = sampling["target_accept"]
+        for metric in ["r_hat", "ess_bulk", "ess_tail"]:
+            valid = diagnostics.dropna(subset=[metric])
+            if not valid.empty:
+                values = valid[metric]
+                worst = values.idxmax() if metric == "r_hat" else values.idxmin()
+                run[f"{metric}_parameter"] = valid.at[worst, "parameter"]
+        for name in ["beta_att", "beta_def"]:
+            run[name] = samples[name].values.mean()
+            run[f"{name}_p05"], run[f"{name}_p95"] = np.quantile(samples[name].values, [0.05, 0.95])
     return forecasts.assign(
-        model="poisson" if weights is None else f"poisson_{half_life}d",
+        model=label,
         history_through=history.match_date.max(), history_matches=len(history),
         diag_weight_sum=len(history) if weights is None else weights.sum(),
         **run.drop(columns="matches").add_prefix("diag_").iloc[0].to_dict(),
     )
 
 
-def walk_forward(sides, cache, half_life=None):
+def walk_forward(sides, cache, half_life=None, *, use_xg=False):
     """Cache completed days only. Invalidate on changed inputs or model code."""
     sides = sides.loc[sides.season.isin([2024, 2025])]
     games = forecast_games(sides)
     rows = sides.loc[sides.side.eq("home")].set_index("match_id", drop=False)
     version = sha256(str(half_life).encode())
+    if use_xg:
+        if half_life is not None:
+            raise ValueError("M4 uses equal match weights.")
+        features = npxg.prematch_features(sides)
+        rows = rows.join(features)
+        version.update(Path(npxg.__file__).read_bytes())
     for source in [poisson.__file__, poisson_fit.__file__, __file__]:
         version.update(Path(source).read_bytes())
     batches = []
     for history, schedule in daily_splits(games, 2025):
         training = rows.loc[history.match_id].reset_index(drop=True)
+        if use_xg:
+            schedule = schedule.join(features, on="match_id")
         key = version.copy()
         key.update(pd.util.hash_pandas_object(training, index=False).values.tobytes())
         key.update(pd.util.hash_pandas_object(schedule, index=False).values.tobytes())

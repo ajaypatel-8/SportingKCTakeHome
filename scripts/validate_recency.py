@@ -3,24 +3,19 @@
 import pandas as pd
 
 from team_strength import paths
+from team_strength.models.comparison import comparison_tables, load_m2
 from team_strength.models.poisson_validation import check_fixtures, walk_forward
-from team_strength.models.recency import HALF_LIVES, comparison_tables
 from team_strength.results import TEAM_MATCHES, write_tables
+
+HALF_LIVES = (365, 180, 90)
 
 
 def main():
     sides = pd.read_parquet(paths.PROCESSED / TEAM_MATCHES)
     folder = paths.OUTPUTS / "recency_2025"
-    baseline = pd.read_csv(
-        paths.PREDICTIONS / "poisson_2025.csv",
-        dtype={"match_id": str, "home_team_id": str, "away_team_id": str},
-        parse_dates=["match_date", "history_through"],
-    )
-    daily = pd.read_csv(paths.OUTPUTS / "poisson_2025" / "daily.csv", parse_dates=["match_date"])
-    if len(baseline) != 510 or daily.match_date.nunique() != 97:
-        raise ValueError("Run validate_poisson.py first to build the full 2025 comparison.")
+    baseline, daily = load_m2()
     models = {"M2": baseline}
-    diagnostics = {"M2": daily.assign(weight_sum=daily.history_matches)}
+    diagnostics = {"M2": daily}
     for days in HALF_LIVES:
         name = f"M3 {days}d"
         print(f"{name} · checking 97 forecast dates", flush=True)

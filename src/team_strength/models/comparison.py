@@ -1,12 +1,23 @@
-"""Compare M3 half-lives with the saved equal-weight M2 forecasts."""
+"""Compare daily forecasts with the saved equal-weight M2 forecasts."""
 
 import numpy as np
 import pandas as pd
 
+from team_strength import paths
 from team_strength.models.poisson_validation import check_fixtures
 from team_strength.validation import calibration_table
 
-HALF_LIVES = (365, 180, 90)
+
+def load_m2():
+    baseline = pd.read_csv(
+        paths.PREDICTIONS / "poisson_2025.csv",
+        dtype={"match_id": str, "home_team_id": str, "away_team_id": str},
+        parse_dates=["match_date", "history_through"],
+    )
+    daily = pd.read_csv(paths.OUTPUTS / "poisson_2025" / "daily.csv", parse_dates=["match_date"])
+    if len(baseline) != 510 or daily.match_date.nunique() != 97:
+        raise ValueError("Run validate_poisson.py first to build the full 2025 comparison.")
+    return baseline, daily.assign(weight_sum=daily.history_matches)
 
 
 def appearances(frame):

@@ -1,11 +1,16 @@
-"""M2 · Independent Poisson scores conditional on team effects and venue."""
+"""Independent Poisson scores with optional decay or historical npxG."""
 
 import numpy as np
 import pandas as pd
 import pymc as pm
 
 
-def build_model(games: pd.DataFrame, team_scale=0.20, *, weights=None) -> pm.Model:
+def adjusted_effects(attack, defense, beta_att, beta_def, xgf, xga):
+    """Higher defense means fewer goals conceded, so positive xGA reduces defense."""
+    return attack + beta_att * xgf, defense - beta_def * xga
+
+
+def build_model(games: pd.DataFrame, team_scale=0.20, *, weights=None, use_xg=False) -> pm.Model:
     """Use one row per fixture from the home team's perspective."""
     if games.empty or not games.side.eq("home").all() or games.match_id.duplicated().any():
         raise ValueError("Expected one home row per fixture.")
@@ -25,11 +30,22 @@ def build_model(games: pd.DataFrame, team_scale=0.20, *, weights=None) -> pm.Mod
 
         attack = team_effect("attack")
         defense = team_effect("defense")
-        pm.Deterministic("strength", pm.math.exp(mu + attack) - pm.math.exp(mu - defense),
-                         dims="team")
+        ah, dh = attack[home], defense[home]
+        aa, da = attack[away], defense[away]
+        if use_xg:
+            beta_att = pm.Normal("beta_att", mu=0, sigma=0.3)
+            beta_def = pm.Normal("beta_def", mu=0, sigma=0.3)
+            ah, dh = adjusted_effects(ah, dh, beta_att, beta_def,
+                                      games.home_xgf.to_numpy(), games.home_xga.to_numpy())
+            aa, da = adjusted_effects(aa, da, beta_att, beta_def,
+                                      games.away_xgf.to_numpy(), games.away_xga.to_numpy())
+        else:
+            # M4 strength varies by date and is computed at prediction time.
+            pm.Deterministic("strength", pm.math.exp(mu + attack) - pm.math.exp(mu - defense),
+                             dims="team")
 
-        home_rate = pm.math.exp(mu + h * venue + attack[home] - defense[away])
-        away_rate = pm.math.exp(mu - h * venue + attack[away] - defense[home])
+        home_rate = pm.math.exp(mu + h * venue + ah - da)
+        away_rate = pm.math.exp(mu - h * venue + aa - dh)
         home_goals = games.goals_for.to_numpy()
         away_goals = games.goals_against.to_numpy()
         if weights is None:

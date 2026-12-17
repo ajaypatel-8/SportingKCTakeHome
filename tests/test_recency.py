@@ -2,9 +2,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from team_strength.models.comparison import comparison_tables
 from team_strength.models.poisson import build_model
 from team_strength.models.poisson_validation import match_weights
-from team_strength.models.recency import comparison_tables
 
 
 def test_decay_includes_offseason_and_does_not_renormalize():

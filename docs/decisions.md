@@ -176,16 +176,49 @@ This suggests the extra shrinkage cost us useful differences between teams.
 Sampling diagnostics flagged seven of the 291 M3 fits. Dropping those
 dates from all four models left 475 matches and the same log loss ranking.
 
+### Does chance creation add anything beyond scores?
+
+Goals and non-penalty xG traded places across seasons in the
+[exploratory analysis](../notebooks/02_exploratory_analysis.ipynb).
+For [M4](../notebooks/09_npxg.ipynb) I keep M2's goal target and add two
+predictors to each scoring rate. How much npxG does this team create per
+match, and how much does its opponent allow?
+
+For every fixture, including training games, I use all earlier dates.
+I subtract the league mean and multiply by `n / (n + 5)`, where n is the
+club's prior match count. A debutant starts at zero. Five games give the
+club and league equal weight. These averages don't adjust for schedule
+difficulty. Each club faced 20 of 29 possible opponents in 2025.
+
+Both coefficients have independent Normal(0, 0.3²) priors. For a single
+predictor 0.5 above average, the central 90% prior range for the scoring
+multiplier is 0.78–1.28. I include both effects in neutral ratings and
+compare M4 with M2 on the same 510 fixtures using log loss.
+
+**I'm taking M4 forward.** In 2025, log loss fell from 1.04841 to 1.04432
+and Brier score from 0.63008 to 0.62734. The paired log loss difference
+was −0.00409 (approximate SE 0.00177, grouped by date). The gain was
+modest and showed up in both halves of the season. I'll check whether
+it holds up in 2026.
+
+The final pre-match fit put more weight on chance creation (0.48, 90%
+credible interval 0.25 to 0.70) than chances allowed (0.33, 0.01 to 0.64),
+though the intervals overlap. M4 rated Sporting KC lower even in the first
+17 matches, averaging −0.32 goals per match on neutral ground vs. M2's −0.22.
+
+**Sampling check.** The first run flagged 16 of 97 dates. I raised target
+acceptance from 0.90 to 0.95 and increased tuning and retained draws from
+1,000 to 1,500 each per chain. All fits passed the R-hat and ESS checks.
+February 23 and September 22 each had one divergence. Forecast probabilities
+changed by 0.06 percentage points on average in absolute terms. Excluding
+both dates left 496 matches and a similar log loss difference (−0.00425),
+so I kept all 510 matches in the comparison.
+
 ### What would I test next?
 
-1. **Chance quality.** Test whether prior non-penalty xG adds information
-   beyond goals. In the
-   [exploratory analysis](../notebooks/02_exploratory_analysis.ipynb), 17
-   matches of goal difference tracked the next five better than the latest
-   five did. Goals and non-penalty xG traded places across seasons.
-2. **Low scores.** Check whether a scoreline adjustment helps overall
-   forecasts. The 2024 excess of predicted 1–0 wins didn't repeat in 2025.
-3. **Lineups.** Compare the original forecast with a revision after both
+1. **Lineups.** Compare the original forecast with a revision after both
    starting lineups are known. Use prior player data only. Fall back to the
    team forecast for incomplete lineups and report coverage. Keep hypothetical
    swaps separate from the forecasts I score.
+2. **Low scores.** Check whether a scoreline adjustment helps overall
+   forecasts. The 2024 excess of predicted 1–0 wins didn't repeat in 2025.

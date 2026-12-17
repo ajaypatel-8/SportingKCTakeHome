@@ -84,3 +84,17 @@ def test_resume_and_cutoff_after_corrected_result(monkeypatch, tmp_path):
     assert changed.outcome.iloc[0] == "draw"
     with pytest.raises(ValueError, match="cutoffs"):
         m2.validation_tables(changed, daily, scored, scored)
+
+
+def test_xg_changes_both_neutral_ratings_and_match_rates_per_draw():
+    post = samples().assign(beta_att=("sample", np.log([2, 2])),
+                            beta_def=("sample", np.log([3, 3])))
+    schedule = pd.DataFrame({
+        "home_team_id": ["A"], "away_team_id": ["B"], "neutral_ground": True,
+        "home_xgf": 1, "home_xga": -1, "away_xgf": -1, "away_xga": 1,
+    })
+    game = m2.predict_day(post, schedule, seed=1).iloc[0]
+    assert game.home_rate == pytest.approx(1.5 * 2 * 3)
+    assert game.away_rate == pytest.approx(1.5 / 2 / 3)
+    assert game.home_rating == pytest.approx(1.5 * (2 - 1 / 3))
+    assert game.away_rating == pytest.approx(1.5 * (1 / 2 - 3))

@@ -61,6 +61,14 @@ saved M2 forecasts and fits three half-lives on the same 97 dates. Rerun
 to resume. Review [08 · Recency](notebooks/08_recency.ipynb) for the
 comparison and Sporting KC's pre-match ratings.
 
+### Test historical non-penalty xG on 2025
+
+Run `uv run python scripts/validate_npxg.py` after M2. It reuses the saved
+M2 forecasts and resumes completed M4 dates. M4 uses four chains with
+1,500 tuning steps and 1,500 retained draws each at a target acceptance
+of 0.95. Open [09 · Non-penalty xG](notebooks/09_npxg.ipynb)
+to compare forecasts, coefficients and Sporting KC ratings.
+
 ## Checks
 
 Run `uv run pytest` and `uv run ruff check .` for tests and linting.

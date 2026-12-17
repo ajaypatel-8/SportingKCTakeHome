@@ -51,10 +51,10 @@ def predictive_checks(games, home, away):
     return checks.rename_axis("metric").reset_index(), replicas
 
 
-def sample_model(seed, progressbar=True):
-    """Use the same NUTS settings for the initial fit and daily refits."""
+def sample_model(seed, progressbar=True, *, tune=1000, draws=1000, target_accept=0.90):
+    """Run four NUTS chains with the original M2 settings as defaults."""
     return pm.sample(
-        chains=4, cores=4, tune=1000, draws=1000, target_accept=0.90,
+        chains=4, cores=4, tune=tune, draws=draws, target_accept=target_accept,
         nuts_sampler="pymc", random_seed=seed, progressbar=progressbar,
     )
 
