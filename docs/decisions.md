@@ -214,6 +214,20 @@ changed by 0.06 percentage points on average in absolute terms. Excluding
 both dates left 496 matches and a similar log loss difference (−0.00425),
 so I kept all 510 matches in the comparison.
 
+### Do any other team stats add enough to justify M4b?
+
+**I'm sticking with M4.** I [screened eight stats](../notebooks/10_feature_screen.ipynb)
+one at a time alongside goals and npxG. I fit simple regressions on 2024
+to predict goals scored and conceded per match over the last 17 games
+from the first 17, then checked them on 30 clubs in 2025.
+
+Progression OBV (passes plus dribbles and carries) improved attacking RMSE
+by 0.0014 goals per match but worsened defensive RMSE by 0.0023. Only
+transition xG helped both, by 0.0006 in attack and 0.0024 in defense.
+Those gains were too small to justify another walk-forward test on this
+evidence. I didn't fit M4b. I'll look at chances conceded in transition
+when I dig into Sporting KC's defense.
+
 ### What would I test next?
 
 1. **Lineups.** Compare the original forecast with a revision after both

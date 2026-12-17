@@ -55,13 +55,19 @@ def compare_signals(history, outcome, weights):
     return pd.DataFrame(records)
 
 
-def persistence_tables(sides):
-    tables = {}
+def number_games(sides):
     ordered = sides.sort_values(["season", "team_id", "match_date"]).copy()
     club_key = ["season", "team_id"]
-    assert set(ordered.season) == {2024, 2025}
+    if set(ordered.season) != {2024, 2025}:
+        raise ValueError("Expected only the 2024 and 2025 development seasons.")
     assert not ordered.duplicated(club_key + ["match_date"]).any()
     ordered["game_no"] = ordered.groupby(club_key).cumcount() + 1
+    return ordered
+
+
+def persistence_tables(sides):
+    tables = {}
+    ordered = number_games(sides)
     early, late = window(ordered, 1, 17), window(ordered, 18, 34)
     assert early.index.equals(late.index)
     halves = early.add_prefix("first_").join(late.add_prefix("last_")).reset_index()

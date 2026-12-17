@@ -6,10 +6,10 @@ non-penalty expected goal difference barely moved. How much did the team
 actually change?
 
 I rate each club by its expected goal difference against an average MLS
-team at a neutral site. Across 510 matches in 2025, the Bayesian Poisson
-model and Elo were close on log loss (1.04841 vs. 1.04947). The Poisson
-model also estimates attack and defense separately and puts uncertainty
-around each rating.
+team at a neutral site. Across 510 development matches in 2025, adding
+historical non-penalty xG to the Bayesian Poisson model lowered log loss
+from 1.04841 to 1.04432. Elo scored 1.04947. The Poisson model estimates
+attack and defense separately and puts uncertainty around each rating.
 
 [Decisions](docs/decisions.md) · [Research notes](docs/research.md) · [How I'd use this at Sporting KC](docs/club_workflow.md)
 
@@ -68,6 +68,13 @@ M2 forecasts and resumes completed M4 dates. M4 uses four chains with
 1,500 tuning steps and 1,500 retained draws each at a target acceptance
 of 0.95. Open [09 · Non-penalty xG](notebooks/09_npxg.ipynb)
 to compare forecasts, coefficients and Sporting KC ratings.
+
+### Screen additional team stats
+
+The pipeline also builds [10 · Feature screen](notebooks/10_feature_screen.ipynb).
+Run `uv run python scripts/run_eda.py` to refresh just the exploratory tables.
+I use the first 17 matches to predict scoring over the last 17 and check
+whether any one stat adds enough to justify another walk-forward test.
 
 ## Checks
 
