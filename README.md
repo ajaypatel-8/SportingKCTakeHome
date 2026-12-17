@@ -92,8 +92,10 @@ as `data/raw/market/USA.csv` and run `uv run python scripts/compare_market.py`.
 Odds only enter this comparison.
 
 Run `uv run python scripts/build_dashboard.py` after fitting the ratings
-and open `outputs/SportingKC.html` in a browser. The league overview works
-offline. It includes market ranks and points if you've run the comparison.
+and open `outputs/SportingKC.html` in a browser. The dashboard works offline.
+The league overview includes market ranks and points if you've run the market
+comparison. Club Comparison uses paired M4 draws to estimate how likely
+one club is to be stronger than another.
 
 ### Where to look
 

@@ -11,7 +11,17 @@
   <strong>Sporting Kansas City</strong><span>Football Analytics</span>
   <small>Regular season &nbsp; / &nbsp; <time id="date"></time></small>
 </div></header>
+<nav aria-label="Dashboard">
+  <div class="wrap">
+    <a href="#league" aria-current="page">League Overview</a>
+    <a href="#comparison">Club Comparison</a>
+    <a href="#simulator">Match Simulator</a>
+    <a href="#sporting">Sporting KC</a>
+    <a href="#performance">Model Performance</a>
+  </div>
+</nav>
 <main class="wrap">
+  <section data-page="league" aria-label="League Overview">
   <div class="intro">
     <div>
       <h1>MLS team strength</h1>
@@ -63,10 +73,72 @@
     Points are actual regular-season totals. Both summarize a full season while ratings
     reflect the final update.</p>
   </details>
+  </section>
+  <section data-page="comparison" hidden>
+    <div class="intro compare-intro">
+      <div>
+        <h1>Club comparison</h1>
+        <p>Both clubs face the same average MLS opponent on neutral ground.</p>
+      </div>
+      <div class="pair">
+        <label>Club<select id="first"></select></label>
+        <button id="swap" aria-label="Swap clubs" title="Swap clubs">⇄</button>
+        <label>Compare with<select id="second"></select></label>
+      </div>
+    </div>
+    <div class="pair-body">
+      <section>
+        <h2>Projected goals per match</h2>
+        <div class="pair-row" id="names"><span></span><strong></strong><strong></strong></div>
+        <div id="metrics"></div>
+        <p>Ranks are out of 30 clubs. Fewer goals conceded means a stronger defense.</p>
+      </section>
+      <section>
+        <h2>Which club is stronger?</h2>
+        <p id="verdict" aria-live="polite"><strong></strong><span></span></p>
+        <div id="directions"><span></span><span></span></div>
+        <div id="gaps"></div>
+        <p>Each line shows a 90% credible interval for the difference in goals per match.
+        The probability above measures underlying strength. Match win probabilities also depend
+        on venue, opponent and game-to-game variation.</p>
+      </section>
+    </div>
+    <section class="pair-history">
+      <h2>Rating through the season</h2>
+      <div id="pair-key"></div>
+      <div id="pair-trend"></div>
+      <p>The dashed horizontal line marks league-average strength (0 goals per match).
+      Hover for pre-match ratings and the final update.</p>
+    </section>
+    <details>
+      <summary>How to read this comparison</summary>
+      <p>We compare both clubs in the same posterior draw and count how often each has the higher
+      rating. That probability describes underlying strength. A single fixture also depends on
+      the venue, the matchup and the variation in goals from game to game.</p>
+      <p>The rating gap equals the advantage in goals scored plus the advantage in goals prevented.
+      We calculate each gap before rounding. Its interval comes from the paired differences.</p>
+    </details>
+  </section>
+  <section data-page="simulator" hidden>
+    <h1>Match simulator</h1>
+    <p>How do the chances of a win, draw or loss change with the opponent and venue?</p>
+  </section>
+  <section data-page="sporting" hidden>
+    <h1>Sporting KC</h1>
+    <p>What changed in our defense at home, and where did we still struggle on the road?</p>
+  </section>
+  <section data-page="performance" hidden>
+    <h1>Model performance</h1>
+    <p>How well did our forecasts hold up against Elo and closing odds across 510 matches?</p>
+  </section>
+  <p id="preview" hidden>Section in development · <a href="#league">Return to league overview</a></p>
   <footer>Sporting Kansas City &nbsp; / &nbsp; Analytics prototype · Ajay Patel
     <span><span id="sources"></span> · <a href="https://www.espn.com/soccer/teams/_/league/usa.1">Crests via ESPN</a></span></footer>
 </main>
 <script type="application/json" id="data"><!-- DATA --></script>
-<script>/* JS */</script>
+<script>
+/* JS */
+showPage();
+</script>
 </body>
 </html>

@@ -2,10 +2,11 @@
 
 from base64 import b64encode
 
+import numpy as np
 import pandas as pd
 
 from team_strength import paths
-from team_strength.visualization.dashboard import league_table
+from team_strength.visualization.dashboard import league_table, pairwise_comparisons
 
 
 def main():
@@ -16,6 +17,9 @@ def main():
         pd.read_csv(folder / "history.csv"),
         pd.read_csv(market) if market.exists() else None,
     )
+    with np.load(folder / "M4_draws.npz") as draws:
+        pairs = pairwise_comparisons(clubs, pd.read_csv(folder / "features.csv"), draws)
+    clubs["comparisons"] = clubs.team_id.map(pairs)
     assets = paths.ROOT / "presentation" / "dashboard"
     clubs["crest"] = [
         "data:image/png;base64," + b64encode(
@@ -25,7 +29,9 @@ def main():
     ]
     page = (assets / "index.html").read_text(encoding="utf-8")
     page = page.replace("/* CSS */", (assets / "styles.css").read_text(encoding="utf-8"))
-    page = page.replace("/* JS */", (assets / "dashboard.js").read_text(encoding="utf-8"))
+    scripts = ["dashboard.js", "comparison.js"]
+    code = "\n".join((assets / name).read_text(encoding="utf-8") for name in scripts)
+    page = page.replace("/* JS */", code)
     data = clubs.to_json(orient="records", double_precision=6).replace("<", r"\u003c")
     output = paths.OUTPUTS / "SportingKC.html"
     output.write_text(page.replace("<!-- DATA -->", data), encoding="utf-8")

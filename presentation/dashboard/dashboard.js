@@ -199,3 +199,20 @@ function selectClub(c) {
 }
 sortTable();
 selectClub(focusClub);
+
+// Fragment links work offline and keep the browser's Back and Forward buttons useful.
+const links = [...document.querySelectorAll("nav a")];
+function showPage() {
+  const active = links.find(link => link.hash === location.hash) || links[0];
+  const name = active.hash.slice(1);
+  for (const link of links) link.removeAttribute("aria-current");
+  active.setAttribute("aria-current", "page");
+  for (const page of document.querySelectorAll("[data-page]")) {
+    page.hidden = page.dataset.page !== name;
+  }
+  el("preview").hidden = name === "league" || name === "comparison";
+  if (name === "comparison") compareClubs();
+  document.title = active.textContent + " · Sporting Kansas City";
+  active.scrollIntoView({block:"nearest", inline:"nearest"});
+}
+window.addEventListener("hashchange", showPage);
