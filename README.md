@@ -95,7 +95,9 @@ Run `uv run python scripts/build_dashboard.py` after fitting the ratings
 and open `outputs/SportingKC.html` in a browser. The dashboard works offline.
 The league overview includes market ranks and points if you've run the market
 comparison. Club Comparison uses paired M4 draws to estimate how likely
-one club is to be stronger than another.
+one club is to be stronger than another. The Match Simulator precomputes
+all 435 pairings at three venues using the final M4 fit. Match replays
+show the original 2026 forecasts before and after accounting for lineups.
 
 ### Where to look
 

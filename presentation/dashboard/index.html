@@ -80,10 +80,10 @@
         <h1>Club comparison</h1>
         <p>Both clubs face the same average MLS opponent on neutral ground.</p>
       </div>
-      <div class="pair">
+      <div class="pair" id="pair-controls">
         <label>Club<select id="first"></select></label>
         <button id="swap" aria-label="Swap clubs" title="Swap clubs">⇄</button>
-        <label>Compare with<select id="second"></select></label>
+        <label><span id="second-label">Compare with</span><select id="second"></select></label>
       </div>
     </div>
     <div class="pair-body">
@@ -120,8 +120,48 @@
     </details>
   </section>
   <section data-page="simulator" hidden>
-    <h1>Match simulator</h1>
-    <p>How do the chances of a win, draw or loss change with the opponent and venue?</p>
+    <div class="intro compare-intro">
+      <div>
+        <h1>Match simulator</h1>
+        <p>One hypothetical match using end-of-season ratings, before lineups.</p>
+      </div>
+    </div>
+    <div class="pair-body sim-body">
+      <section>
+        <h2>Match forecast</h2>
+        <div id="venues" aria-label="Venue" role="group">
+          <button data-venue="home"></button>
+          <button data-venue="neutral">Neutral</button>
+          <button data-venue="away"></button>
+        </div>
+        <div id="forecast" aria-live="polite"></div>
+        <p id="venue-impact"></p>
+        <p id="strength-context"></p>
+      </section>
+      <section>
+        <h2>Score probabilities</h2>
+        <div id="score-grid"></div>
+        <p id="top-scores"></p>
+      </section>
+    </div>
+    <section class="pair-history">
+      <h2>2026 match replay</h2>
+      <p>These forecasts use results from earlier match dates only. M4 uses past goals and
+      non-penalty expected goals. M5 also accounts for who starts. Compare the two M5 rows
+      to see how both teams’ recorded starters shifted the forecast from their usual lineups.</p>
+      <div id="replays"></div>
+    </section>
+    <details>
+      <summary>How the simulator works</summary>
+      <p>For each M4 posterior draw, each club’s attack meets the other’s defense.
+      We apply the league home advantage unless the venue is neutral, then average score
+      probabilities across draws. The 5+ cells group high scores. Win and draw probabilities
+      include every possible scoreline.</p>
+      <p>Expected points equal three times win probability plus draw probability.
+      In the replay, M5 compares the starters’ historical On-Ball Value with recent lineups.
+      We assume both starting elevens were known before kickoff. This measures their combined
+      effect on the forecast and cannot isolate an individual player’s contribution.</p>
+    </details>
   </section>
   <section data-page="sporting" hidden>
     <h1>Sporting KC</h1>
@@ -136,6 +176,8 @@
     <span><span id="sources"></span> · <a href="https://www.espn.com/soccer/teams/_/league/usa.1">Crests via ESPN</a></span></footer>
 </main>
 <script type="application/json" id="data"><!-- DATA --></script>
+<script type="application/json" id="matchups"><!-- MATCHUPS --></script>
+<script type="application/json" id="history-data"><!-- REPLAYS --></script>
 <script>
 /* JS */
 showPage();

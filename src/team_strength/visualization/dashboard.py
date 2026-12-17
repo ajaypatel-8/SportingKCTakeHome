@@ -1,13 +1,14 @@
-"""Assemble the league and comparison views from the saved M4 ratings."""
+"""Assemble offline dashboard views from saved ratings and forecasts."""
 
 import numpy as np
 import pandas as pd
+from scipy.stats import skellam
 
 from team_strength.models.poisson import adjusted_effects
 
 
-def pairwise_comparisons(clubs, features, draws):
-    """Compare clubs within each M4 draw. Positive differences favor the first club."""
+def club_effects(clubs, features, draws):
+    """Align the closing features with the posterior team dimension."""
     ids = draws["team"].astype(int)
     rates = features.set_index("team_id").loc[ids]
     board = clubs.set_index("team_id").loc[ids]
@@ -17,6 +18,13 @@ def pairwise_comparisons(clubs, features, draws):
         draws["attack"], draws["defense"], draws["beta_att"][..., None],
         draws["beta_def"][..., None], rates.npxg_for.to_numpy(), rates.npxg_against.to_numpy(),
     )
+    return ids, attack, defense
+
+
+def pairwise_comparisons(clubs, features, draws):
+    """Compare clubs within each M4 draw. Positive differences favor the first club."""
+    ids, attack, defense = club_effects(clubs, features, draws)
+    board = clubs.set_index("team_id").loc[ids]
     mu = draws["mu"][..., None]
     scored = np.exp(mu + attack).reshape(-1, len(ids))
     allowed = np.exp(mu - defense).reshape(-1, len(ids))
@@ -37,6 +45,55 @@ def pairwise_comparisons(clubs, features, draws):
             reverse = np.stack([-mean, -upper, -lower, (gap < 0).mean(axis=1)])
             result[ids[j]][int(first)] = reverse.T.tolist()
     return result
+
+
+def score_bins(rate):
+    """Poisson probabilities for 0, 1, 2, 3, 4 and 5+ goals in each draw."""
+    bins = [np.exp(-rate)]
+    for goals in range(1, 5):
+        bins.append(bins[-1] * rate / goals)
+    bins.append(np.maximum(0, 1 - sum(bins)))
+    return np.stack(bins)
+
+
+def matchups(clubs, features, draws):
+    """Store one orientation per fixture. The browser reverses rows and columns on swap."""
+    ids, attack, defense = club_effects(clubs, features, draws)
+    mu = draws["mu"].ravel()
+    half_home = draws["h"].ravel() / 2
+    result = {}
+    for i, first in enumerate(ids):
+        for j in range(i):
+            a = mu + (attack[..., i] - defense[..., j]).ravel()
+            b = mu + (attack[..., j] - defense[..., i]).ravel()
+            fixtures = {}
+            for venue, shift in [("home", half_home), ("neutral", 0), ("away", -half_home)]:
+                left, right = np.exp(a + shift), np.exp(b - shift)
+                # Match predict_day's unbounded outcome probabilities, even for 5+ vs 5+.
+                loss = skellam.cdf(-1, left, right).mean()
+                draw = skellam.pmf(0, left, right).mean()
+                grid = score_bins(left) @ score_bins(right).T / mu.size
+                fixtures[venue] = {
+                    "goals": [left.mean(), right.mean()],
+                    "outcomes": [1 - loss - draw, draw, loss],
+                    "grid": grid.tolist(),
+                }
+            result[f"{first}-{ids[j]}"] = fixtures
+    return result
+
+
+def replays(m4, m5):
+    """Keep the original pre-match forecasts separate from closing scenarios."""
+    keys = ["match_id", "match_date", "home_team_id", "away_team_id"]
+    probs = ["p_home", "p_draw", "p_away"]
+    usual = ["usual_" + name for name in probs]
+    games = m4[keys + probs + ["goals_for", "goals_against"]].merge(
+        m5[keys + probs + usual + ["fallback"]], on=keys, validate="one_to_one",
+        suffixes=("_m4", "_m5"),
+    )
+    if len(games) != len(m4) or len(games) != len(m5):
+        raise ValueError("M4 and M5 forecasts must cover the same matches.")
+    return games.sort_values("match_date")
 
 
 def league_table(ratings, history, market=None):

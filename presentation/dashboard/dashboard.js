@@ -210,8 +210,12 @@ function showPage() {
   for (const page of document.querySelectorAll("[data-page]")) {
     page.hidden = page.dataset.page !== name;
   }
-  el("preview").hidden = name === "league" || name === "comparison";
-  if (name === "comparison") compareClubs();
+  el("preview").hidden = ["league","comparison","simulator"].includes(name);
+  if (name === "comparison" || name === "simulator") {
+    el("second-label").textContent = name === "simulator" ? "Opponent" : "Compare with";
+    document.querySelector(`[data-page="${name}"] .intro`).append(el("pair-controls"));
+    updatePair();
+  }
   document.title = active.textContent + " · Sporting Kansas City";
   active.scrollIntoView({block:"nearest", inline:"nearest"});
 }

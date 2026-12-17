@@ -68,12 +68,13 @@ function compareHistory(a, b) {
   });
 }
 
-function compareClubs() {
+function updatePair() {
   const a = focusClub;
   first.value = a.team_id;
   if (+second.value === a.team_id) second.value = clubs.find(c => c !== a).team_id;
   for (const opt of second.options) opt.disabled = +opt.value === a.team_id;
   const b = clubs.find(c => c.team_id === +second.value);
+  if (location.hash === "#simulator") return simulate(a,b);
   const gaps = a.comparisons[b.team_id];
   const names = el("names").querySelectorAll("strong");
   clubLabel(names[0], a);
@@ -108,14 +109,18 @@ function compareClubs() {
 }
 
 first.onchange = () => {
-  if (first.value === second.value) second.value = focusClub.team_id;
+  if (first.value === second.value) {
+    second.value = focusClub.team_id;
+    reverseVenue();
+  }
   selectClub(clubs.find(c => c.team_id === +first.value));
-  compareClubs();
+  updatePair();
 };
-second.onchange = compareClubs;
+second.onchange = updatePair;
 el("swap").onclick = () => {
   const next = clubs.find(c => c.team_id === +second.value);
   second.value = focusClub.team_id;
   selectClub(next);
-  compareClubs();
+  reverseVenue();
+  updatePair();
 };

@@ -49,20 +49,20 @@ table { border-collapse:separate; border-spacing:0; width:100%; font-size:13px; 
 th,td { padding:0 8px; height:39px; border-bottom:1px solid #e6ebef }
 th { position:sticky; top:0; z-index:2; background:#edf2f7; font-size:12px; color:var(--muted) }
 th[aria-sort] { color:var(--ink); background:#dce9f5 }
-th:nth-child(2),td:nth-child(2) { text-align:left }
-button,summary,select,tbody tr,circle { cursor:pointer }
+.board th:nth-child(2),.board td:nth-child(2) { text-align:left }
+button,summary,select,.board tbody tr,circle { cursor:pointer }
 button { background:none; border:0; padding:0; font:inherit; color:inherit; min-height:34px }
 button:hover,summary:hover { text-decoration:underline }
 :focus-visible { outline:2px solid #15779d; outline-offset:-2px }
-td:nth-child(2),td:nth-child(3) { font-weight:600; color:var(--ink) }
-td:nth-child(3) { min-width:210px; width:31% }
+.board td:nth-child(2),.board td:nth-child(3) { font-weight:600; color:var(--ink) }
+.board td:nth-child(3) { min-width:210px; width:31% }
 td:first-child { color:var(--muted) }
 .rating-cell { display:grid; grid-template-columns:1fr 56px; align-items:center; gap:14px; padding-left:12px }
 .rating-cell button { text-align:right }
 .scale,.track { position:relative }
 .scale span { position:absolute; top:0; transform:translate(-50%,-50%); font-size:11px; font-weight:500; color:var(--muted) }
 .track:before { content:""; position:absolute; background:#c3ced9; height:39px; width:1px; top:-18px; left:50% }
-tbody tr:hover { background:#f1f6fa }
+.board tbody tr:hover { background:#f1f6fa }
 tbody tr.selected { background:#deecf9; box-shadow:inset 4px 0 var(--ink) }
 .selected .bar { background:var(--accent) }
 aside { padding:18px 0 0; font-size:13px }
@@ -112,8 +112,8 @@ details p { max-width:85ch }
 .pair-row,.gap-row { border-bottom:1px solid var(--rule); min-height:56px }
 .pair-row { grid-template-columns:1fr 2fr 2fr; text-align:center }
 .pair-row>span,.gap-row>span { text-align:left; font-weight:600 }
-#names strong { display:flex; align-items:center; justify-content:center; gap:6px; color:var(--ink) }
-#names img { width:26px; height:26px }
+.pair-row strong { display:flex; align-items:center; justify-content:center; gap:6px; color:var(--ink) }
+.pair-row img { width:26px; height:26px }
 .pair-row b,.gap-row b { font-size:19px; color:var(--ink) }
 .pair-row small,.gap-row small { color:var(--muted); margin-left:8px }
 #verdict { display:flex; gap:14px; align-items:center; min-height:56px; margin:0; color:var(--ink); font-size:15px }
@@ -141,7 +141,38 @@ details p { max-width:85ch }
   .pair { margin-top:16px; gap:4px; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) }
   .pair select { min-width:0 }
   .pair-row,.gap-row { gap:6px; font-size:12px }
-  #names strong { flex-direction:column; padding:8px 0 }
+  .pair-row strong { flex-direction:column; padding:8px 0 }
   .gap-row { grid-template-columns:55px 1fr 106px }
   .gap-row small,.pair-row small { display:block; font-size:12px; margin:0 }
+}
+
+/* Match simulator */
+.sim-body section { min-width:0 }
+#venues,.outcomes { display:grid; grid-template-columns:1fr .65fr 1fr; text-align:center }
+#venues { margin:16px 0; border:1px solid var(--rule) }
+#venues button { color:var(--ink); padding:6px; font-size:13px }
+#venues [aria-pressed="true"] { background:var(--ink); color:white }
+.outcomes { color:var(--muted); font-size:13px }
+.outcomes b { display:block; font-size:28px; color:var(--ink) }
+.outcomes div:last-child b { color:#227f89 }
+.prob-bar { display:flex; height:10px; margin:10px 0 }
+.prob-bar span { background:var(--ink) }
+.prob-bar span:nth-child(2) { background:#bac9d7 }
+.prob-bar span:last-child { background:#227f89 }
+#forecast .pair-row { grid-template-columns:1fr 1.3fr 1.3fr; min-height:46px }
+#venue-impact { margin-top:14px; color:var(--ink); font-weight:600 }
+#score-grid,.replay { overflow-x:auto }
+[data-page="simulator"] th { position:static }
+[data-page="simulator"] caption { text-align:left; padding:16px 0; color:var(--ink); font-size:14px; white-space:normal }
+#score-grid table { border-spacing:2px; table-layout:fixed; min-width:350px }
+#score-grid th,#score-grid td { text-align:center; height:49px; border:0; padding:0 }
+#score-grid td { font-weight:600 }
+#replays { margin-top:10px }
+.replay th:first-child { text-align:left }
+.replay tbody th { background:white }
+.replay caption { font-weight:600 }
+@media(max-width:680px) {
+  .sim-body { grid-template-columns:minmax(0,1fr) }
+  .outcomes b { font-size:22px }
+  #score-grid td { height:38px }
 }
