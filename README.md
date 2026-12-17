@@ -108,6 +108,16 @@ This refits only those model dates with longer chains and higher target
 acceptance. The original files stay in place. Notebook 13 shows the
 comparison and uses the revised tables in `validation_2026/review/` when available.
 
+### Rate the league after the last regular-season match
+
+After the 2025 M4 and M5 runs and 2026 validation, run
+`uv run python scripts/fit_ratings.py` and open
+[14 · Team ratings](notebooks/14_ratings.ipynb). This fits M4 and M5 once
+each on all 1,513 matches. `outputs/ratings/` holds the ratings, attack
+and defense estimates, posterior draws and diagnostics. The historical
+charts use saved pre-match forecasts, including revised 2026 fits when
+available.
+
 ## Checks
 
 Run `uv run pytest` and `uv run ruff check .` for tests and linting.

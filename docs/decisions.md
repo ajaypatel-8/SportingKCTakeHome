@@ -329,3 +329,37 @@ All 267 daily fits then passed with zero divergences and a maximum R-hat
 of 1.0091. Across the 44 affected fixtures, outcome probabilities moved
 by 0.042 percentage points on average in absolute terms (maximum 0.174).
 The model ordering held even when I excluded all six dates.
+
+### How do I rank teams after the season?
+
+I use all 1,513 matches for the final snapshot. Each training row still
+uses the information available before that match. For today's ratings I
+update each club's npxG averages through the final regular-season date.
+M4 sets the ranking. I also fit M5 and set the lineup gap to zero for
+the same neutral comparison.
+
+I rank clubs by mean expected goal difference. Within each posterior draw
+I rank the clubs again, then report the 5th and 95th percentiles of each
+club's rank. That gives some context for small gaps in the table. The
+2025–26 paths use the ratings saved before each game. Only the closing
+snapshot includes the final matchday.
+
+### Where did Sporting KC finish?
+
+Vancouver (+0.63) and Miami (+0.59) led M4. Sporting KC ranked 30th at
+−0.66 goals per match (90% credible interval −0.91 to −0.43). Their
+middle 90% of ranks ran from 27th to 30th. Both final fits passed the
+sampling checks. M5 also put Sporting KC last with a zero lineup gap.
+
+**I'd start with defense.** Against an average opponent, Sporting KC
+projected to score 1.37 goals (23rd) and concede 2.03 (30th). That's
+0.31 more goals conceded than the next weakest defense, Montréal.
+The gap is between posterior means. I'd look at shot volume and chance
+quality before recommending a specific change.
+
+Across 30 teams, M4's Spearman rank correlation was 0.76 with 2026
+goal difference and 0.65 with points. The [MLS Decision Day panel](https://www.mlssoccer.com/news/power-rankings-where-does-your-team-rank-after-decision-day-2026)
+put Sporting KC 29th. It also put New England 6th and LAFC 15th, versus
+24th and 3rd in M4. Equal weights over three seasons may be slow to pick
+up changes in form. These are descriptive checks. I judge forecasts on
+the walk-forward results.
