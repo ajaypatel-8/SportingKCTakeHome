@@ -1,20 +1,35 @@
 # How I'd use this at Sporting KC
 
-**I'd start with away games.** Over the last 17 matches of 2026, Sporting
-KC allowed 1.95 non-penalty expected goals per away game. Those opponents
-averaged 1.44 at home against everyone else. I'd review how teams entered
-the box and which chances came after a turnover.
+Where do we as a club stand in MLS, and what might change that assessment?
+At the end of 2026, my team strength model (M4) ranked us 30th overall,
+23rd in attack and 30th in defense. I'd open our weekly review with
+the difference between our home and away performances, which was fairly surprising.
 
-For a [transition defense review](../notebooks/17_skc.ipynb), I'd compare
-the two St. Louis matches. Sporting KC conceded 0.99 transition xG away
-and none at home. What cover did they have behind the ball when they lost
-possession? I'd check the same patterns against Minnesota, where transition
-xG conceded went up. Venue and personnel changed across these meetings.
+## Coaching and tactical analysis
 
-## What changes when the lineups come out?
+We cut non-penalty expected goals (npxG) conceded at home.
+On the road, we still allowed nearly two per game.
 
-Here's how I'd have briefed the staff for the March 15, 2026 game at LA
-Galaxy. I used matches through March 14 to rate the teams and players.
+| npxG conceded per match | First 17 matches | Last 17 matches |
+| --- | ---: | ---: |
+| Home | 2.21 | 1.49 |
+| Away | 1.91 | 1.95 |
+
+Our last eight away opponents averaged 1.44 npxG at home against everyone
+else. I'd ask our video analysts and analysis staff to pull clips of their box entries against us after turnovers, or do this myself with the proper tooling.
+
+I'd [compare both St. Louis games](../notebooks/17_skc.ipynb). We conceded
+0.99 transition xG away in July and none at home in August. Minnesota went
+the other way, from 0.07 at home to 0.92 away. I'd ask the coaches how
+many players they wanted behind the ball. Who covered the first forward
+pass when we lost possession? Was there something identifiable in our tactics causing this?
+
+Of course, I'd want to validate our findings here in a larger sample of data. But this would be a great starting point.
+
+## Match preparation and lineup selection
+
+I'd start with M4 and update with M5 once both teams announce their XIs.
+For our visit to LA Galaxy on March 15, 2026, I used data through March 14.
 
 | Forecast | LA win | Draw | Sporting KC win |
 | --- | ---: | ---: | ---: |
@@ -22,37 +37,69 @@ Galaxy. I used matches through March 14 to rate the teams and players.
 | Usual lineups (M5) | 57.9% | 19.9% | 22.2% |
 | Recorded starters (M5) | 52.1% | 21.1% | 26.8% |
 
-LA was still the favorite. The two starting XIs together moved Sporting
-KC's win probability up 4.6 percentage points. I compare the two M5 rows
-to keep the fitted model fixed. That change can't tell me what a single
-player was worth or what would have happened with a different selection.
+LA was still the favorite. Holding M5 fixed, the two lineups together
+raised our win probability by 4.6 percentage points. We won 2–1, but I'd
+put more weight on the modest improvement in log loss across
+[all 510 matches](../notebooks/13_validation_2026.ipynb), from 1.0476 to 1.0426.
 
-Sporting KC won 2–1. I'd judge the update across [all 510 matches](../notebooks/13_validation_2026.ipynb)
-before using it in a matchday meeting. To reproduce this example, look up
-match `4037621` in the 2026 M4 and M5 prediction files. The M5 columns
-starting with `usual_p_` set the lineup difference to zero.
+M5 compares each XI's historical On-Ball Value (OBV) with recent lineups.
+The `usual_p_` columns for match `4037621` set that gap to zero.
+We can't isolate the impact of swapping one player.
 
-## How I'd update it
+## Recruitment and roster construction
 
-1. Archive provider files with receipt times and checksums. Skip duplicates,
-   keep corrections and check fixture IDs, scores and coverage.
-2. Each morning, update ratings using earlier dates' matches available by the
-   cutoff. Save the input versions, code revision, settings and posterior draws.
-3. Once both sides announce 11 distinct starters, compare each lineup with
-   its recent starters using the same historical player ratings. Keep the
-   original forecast if either lineup is incomplete.
-4. Publish the batch in one transaction. If checks fail, flag the last update
-   as stale and alert the analyst. Track lineup coverage and compare log
-   loss and calibration on the same fixtures.
+Would I spend our next dollar on a defender? If quality defenders are
+scarce, a striker might offer a bigger improvement over the incumbent
+for the same money. Which would lead to a bigger impact on our team's strength?
 
-The supplied data lacks reliable kickoff and lineup release times. A historical
-test assumes the recorded starters were known before kickoff. For live use,
-I'd capture both timestamps.
+I'd ask scouts which players fit the roles we identified on video. Longer
+term, I'd build a separate player model using OBV alongside off-ball
+contributions, projected minutes and development. Integrating that into our team strength model would be the dream, to where we can test and evaluate different acquisition and development scenarios. I'd also compare the expected
+improvement over our current options with salary and acquisition costs.
+
+## Implementation and maintenance
+
+1. Archive each delivery with a receipt time and checksum. Check fixture IDs,
+   scores and coverage. Skip duplicates and keep revisions.
+2. Each morning, update ratings using earlier dates' matches available by
+   the cutoff. Save input versions, code revision, settings and posterior draws.
+3. Update the forecast when both teams announce 11 distinct starters.
+   Keep M4 if either lineup or its history is missing.
+4. Publish each batch in one transaction. If checks fail, mark the previous
+   update as stale and alert the analyst.
+
+I assumed the recorded starters were known before kickoff. I'd capture
+announcement, receipt and kickoff times to verify that in production.
+
+## Model monitoring
+
+- **Daily.** Check for late feeds, unusual shifts in inputs or ratings,
+  sampling divergences, high R-hat and low effective sample sizes.
+- **Monthly.** Review rolling log loss, Brier score and calibration against
+  Elo and closing odds on the same fixtures. I'd track draws separately
+  given the 117 we expected and 130 we saw in 2026.
+- **Staff feedback.** Ask coaches and the front office which decisions
+  the reports influenced and what they still had to look up themselves.
+
+As the department grows, I'd consider Airflow for scheduling, MLflow for
+tracking experiments and model versions, and Grafana for monitoring.
+
+## Future development
+
+Our club's npxG difference improved from −1.06 to −0.40 per game between halves
+of 2026, while our average pre-match rating slipped from −0.58 to −0.67.
+I'd test a dynamic model across more seasons to see if it responds sooner.
+Downweighting older matches hurt our 2025 forecasts in initial findings.
+
+I'd also separate chance creation from finishing and shot prevention from
+goalkeeping. In this vein, breaking out the components that make up offense and defense for further interpretability would be quite valuable. For congested stretches of the schedule, I'd work with the
+performance staff to bring availability, recovery and workload into
+lineup planning and ideally integrate that into our game forecasts.
 
 ## Proposed SQL tables
 
-Keep the raw files and fitted models in file storage. Use UTC timestamps,
-provider IDs and a new run ID for each batch. Preserve every issued forecast.
+I'd archive raw files and models in file storage, use UTC timestamps
+and provider IDs, and preserve each forecast under its batch's run ID.
 
 | Table | Primary key | Other columns |
 | --- | --- | --- |
@@ -64,8 +111,7 @@ provider IDs and a new run ID for each batch. Preserve every issued forecast.
 | `team_rating` | run_id, team_id | goals_for, goals_against, margin_p05, margin_p95 |
 | `forecast` | run_id, match_id, kind | issued_at, home_xi_revision, away_xi_revision, p_home, p_draw, p_away |
 
-To recreate what staff could see at a meeting, filter by model version
-and publication time.
+Here's how I'd retrieve the ratings available at a staff meeting.
 
 ```sql
 SELECT r.team_id, r.goals_for, r.goals_against,
