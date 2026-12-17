@@ -1,24 +1,42 @@
 # MLS team strength
 
-I chose to answer option three from the take home assesment, building out a team strength model that allows us to model teams' underlying strength and predict results of future match outcomes. I implemented a sequence of models, testing out a baseline, ELO model, and a Bayesian framework, sticking with the Bayesian result as the final model. Attached in the repository is all of my code, exploratory notebooks, presentation assets, and hypothetical tools and tables we could run with at Sporting KC.
+I chose Option 3 of the take-home assessment. I wanted to estimate each
+MLS team's underlying strength and see how well those ratings could
+predict future match results.
+
+I started with a league baseline, then tested Elo and a series of
+Bayesian models. I landed on a hierarchical Bayesian model because I
+wanted to see how much uncertainty there was in each team's rating and
+let teams with only a few matches draw on what I'd learned about the
+rest of the league.
+
+This repo includes my code, exploratory notebooks and a
+[proposed workflow for Sporting KC](docs/club_workflow.md).
 
 **How good is Sporting KC?**
 
 I rate a team by how many goals I'd expect it to score minus how many I'd
 expect it to concede against an average MLS opponent on neutral ground.
-That puts every team on the same schedule and venue for comparison.
+That gives every team the same opponent and venue for comparison.
 
 After the last regular-season match on November 8, 2026, I had Sporting KC
-**30th in MLS at −0.66 goals per match** (90% credible interval −0.91 to −0.43). There attack came in at 23rd at 1.37 goals scored and the defense 30th at 2.03 goals conceded. 
+**30th in MLS at −0.66 goals per match** (90% credible interval −0.91 to −0.43).
+Against that average opponent on neutral ground, I'd expect Sporting KC
+to score 1.37 goals and concede 2.03 per match. Their attack ranked 23rd
+and their defense ranked 30th.
 
-The last eight away games from Sporting KC stood out to me, where they allowed 1.95 non-penalty xG per game. Those opponents had been averaging 1.44 npxG at home against everyone else. [More info here](docs/club_workflow.md).
+Sporting KC's last eight away games stood out to me. They allowed 1.95
+non-penalty expected goals (npxG) per game. Those opponents averaged
+1.44 npxG at home against everyone else that season.
+[Here's what I'd review with the staff](docs/club_workflow.md).
 
 ## How well did the ratings predict results?
 
 I started with 2024, chose the model based on 2025 results and ran it on all 510
 regular-season matches in 2026. I kept the model specification fixed and
-updated estimates using only earlier match dates. I also scored the probabilities
-of a home win, draw and away win. Lower log loss indicates a  better model.
+updated estimates using only earlier match dates. I scored the probabilities
+of a home win, draw and away win. Lower log loss indicates better
+probabilistic forecasts.
 
 | Forecast | 2026 log loss |
 | --- | ---: |
