@@ -15,10 +15,10 @@ The last eight away games from Sporting KC stood out to me, where they allowed 1
 
 ## How well did the ratings predict results?
 
-I started with 2024, chose the model on 2025 and tested it on all 510
+I started with 2024, chose the model based on 2025 results and ran it on all 510
 regular-season matches in 2026. I kept the model specification fixed and
-updated estimates using only earlier match dates. I scored the probabilities
-of a home win, draw and away win. Lower log loss is better.
+updated estimates using only earlier match dates. I also scored the probabilities
+of a home win, draw and away win. Lower log loss indicates a  better model.
 
 | Forecast | 2026 log loss |
 | --- | ---: |
@@ -29,15 +29,13 @@ of a home win, draw and away win. Lower log loss is better.
 | Add the starting lineups (M5) | 1.04257 |
 | Closing betting market | 1.01796 |
 
-I use M4 for team ratings. It was competitive with Elo and separates
+I decided to use M4 for team ratings. It was competitive with Elo and separates
 attack from defense. When I sorted matches into five groups by the
 pre-match rating gap, the home team's average goal difference rose
-from −0.23 to +0.96. M4 still expected only 117 draws against 130 observed.
+from −0.23 to +0.96, showing that our model was on the right track. M4 still expected only 117 draws against 130 observed, something I'd like to look into with more time.
 
-I'd use M5 as a matchday update once both teams announce their starters.
-The historical test assumes the recorded lineups were available before kickoff.
-Closing odds gave better forecasts and may reflect later information.
-The team rankings I estimated from those odds agreed closely with M4
+I'd use M5 as a matchday update once both teams announce their starting eleven. One assumption here is that recorded lineups were available before kickoff, which may not always be the case.
+Closing odds gave better forecasts and may reflect later information that isn't explicitly available to us in the given datasets. The team rankings I estimated from those odds agreed closely with M4
 (Spearman correlation 0.92). Both ranked Sporting KC last.
 
 [Model decisions and limitations](docs/decisions.md) · [Research](docs/research.md) · [Club workflow](docs/club_workflow.md)
