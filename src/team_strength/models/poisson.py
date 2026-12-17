@@ -1,4 +1,4 @@
-"""Independent Poisson scores with optional decay or historical npxG."""
+"""Independent Poisson scores with optional decay, historical npxG and lineup effects."""
 
 import numpy as np
 import pandas as pd
@@ -44,8 +44,13 @@ def build_model(games: pd.DataFrame, team_scale=0.20, *, weights=None, use_xg=Fa
             pm.Deterministic("strength", pm.math.exp(mu + attack) - pm.math.exp(mu - defense),
                              dims="team")
 
-        home_rate = pm.math.exp(mu + h * venue + ah - da)
-        away_rate = pm.math.exp(mu - h * venue + aa - dh)
+        shift = h * venue
+        if "lineup_gap" in games:
+            gamma = pm.Normal("gamma", mu=0, sigma=0.5)
+            # Keep both scores in training even when a club has no previous XI.
+            shift = shift + gamma * games.lineup_gap.fillna(0).to_numpy() / 2
+        home_rate = pm.math.exp(mu + shift + ah - da)
+        away_rate = pm.math.exp(mu - shift + aa - dh)
         home_goals = games.goals_for.to_numpy()
         away_goals = games.goals_against.to_numpy()
         if weights is None:

@@ -40,8 +40,11 @@ def predict_day(samples, schedule, seed):
             ah, dh = poisson.adjusted_effects(ah, dh, *betas, game.home_xgf, game.home_xga)
             aa, da = poisson.adjusted_effects(aa, da, *betas, game.away_xgf, game.away_xga)
         venue = 0 if game.neutral_ground else h / 2
-        home = np.exp(mu + venue + ah - da)
-        away = np.exp(mu - venue + aa - dh)
+        shift = venue
+        if "gamma" in samples and pd.notna(game.lineup_gap):
+            shift = shift + samples.gamma.values * game.lineup_gap / 2
+        home = np.exp(mu + shift + ah - da)
+        away = np.exp(mu - shift + aa - dh)
         # Conditional goal difference is Skellam. No score cutoff or simulated winner.
         p_away = skellam.cdf(-1, home, away).mean()
         p_draw = skellam.pmf(0, home, away).mean()
@@ -82,6 +85,14 @@ def fit_day(history, schedule, half_life=None):
     label = "poisson" if weights is None else f"poisson_{half_life}d"
     if use_xg:
         label = "poisson_npxg"
+        coefficients = ["beta_att", "beta_def"]
+        if "gamma" in samples:
+            label = "poisson_lineup"
+            coefficients.append("gamma")
+            # Same posterior and debut draws, with the lineup difference set to zero.
+            usual = predict_day(samples, schedule.assign(lineup_gap=0.0), seed + 1)
+            for column in ["p_home", "p_draw", "p_away", "home_rate", "away_rate"]:
+                forecasts[f"usual_{column}"] = usual[column]
         run["tune"] = sampling["tune"]
         run["target_accept"] = sampling["target_accept"]
         for metric in ["r_hat", "ess_bulk", "ess_tail"]:
@@ -90,7 +101,7 @@ def fit_day(history, schedule, half_life=None):
                 values = valid[metric]
                 worst = values.idxmax() if metric == "r_hat" else values.idxmin()
                 run[f"{metric}_parameter"] = valid.at[worst, "parameter"]
-        for name in ["beta_att", "beta_def"]:
+        for name in coefficients:
             run[name] = samples[name].values.mean()
             run[f"{name}_p05"], run[f"{name}_p95"] = np.quantile(samples[name].values, [0.05, 0.95])
     return forecasts.assign(
@@ -101,16 +112,22 @@ def fit_day(history, schedule, half_life=None):
     )
 
 
-def walk_forward(sides, cache, half_life=None, *, use_xg=False):
+def walk_forward(sides, cache, half_life=None, *, use_xg=False, lineup_gap=None):
     """Cache completed days only. Invalidate on changed inputs or model code."""
     sides = sides.loc[sides.season.isin([2024, 2025])]
     games = forecast_games(sides)
     rows = sides.loc[sides.side.eq("home")].set_index("match_id", drop=False)
     version = sha256(str(half_life).encode())
+    if lineup_gap is not None and not use_xg:
+        raise ValueError("M5 requires historical npxG.")
     if use_xg:
         if half_life is not None:
-            raise ValueError("M4 uses equal match weights.")
+            raise ValueError("M4 and M5 use equal match weights.")
         features = npxg.prematch_features(sides)
+        if lineup_gap is not None:
+            if not features.index.sort_values().equals(lineup_gap.index.sort_values()):
+                raise ValueError("Expected a lineup gap entry per fixture, including missing gaps.")
+            features["lineup_gap"] = lineup_gap
         rows = rows.join(features)
         version.update(Path(npxg.__file__).read_bytes())
     for source in [poisson.__file__, poisson_fit.__file__, __file__]:

@@ -1,4 +1,4 @@
-"""Compare daily forecasts with the saved equal-weight M2 forecasts."""
+"""Compare daily forecasts with a saved reference model."""
 
 import numpy as np
 import pandas as pd
@@ -35,8 +35,8 @@ def appearances(frame):
     return clubs
 
 
-def comparison_tables(models, diagnostics):
-    reference = models["M2"]
+def comparison_tables(models, diagnostics, *, benchmark="M2"):
+    reference = models[benchmark]
     check_fixtures(reference, *models.values())
     losses = reference.set_index("match_id").log_loss
     rows, clubs, calibration, daily = [], [], [], []
@@ -53,7 +53,7 @@ def comparison_tables(models, diagnostics):
         se = np.sqrt(residuals.pow(2).sum() * n / (n - 1)) / len(frame)
         rows.append({
             "model": name, "matches": len(frame), "log_loss": frame.log_loss.mean(),
-            "change_vs_m2": change.mean(), "paired_se": se, "brier": frame.brier.mean(),
+            f"change_vs_{benchmark.lower()}": change.mean(), "paired_se": se, "brier": frame.brier.mean(),
             "expected_draws": frame.p_draw.sum(), "actual_draws": frame.outcome.eq("draw").sum(),
             "flagged_dates": fits.review.sum(), "fit_minutes": fits.fit_seconds.sum() / 60,
         })

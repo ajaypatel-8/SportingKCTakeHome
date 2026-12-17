@@ -10,6 +10,9 @@ team at a neutral site. Across 510 development matches in 2025, adding
 historical non-penalty xG to the Bayesian Poisson model lowered log loss
 from 1.04841 to 1.04432. Elo scored 1.04947. The Poisson model estimates
 attack and defense separately and puts uncertainty around each rating.
+I kept that model (M4) for team ratings and match forecasts. Adding the
+starting lineups (M5) barely changed log loss, so I use M5 to explore
+how much a lineup change could move a forecast.
 
 [Decisions](docs/decisions.md) · [Research notes](docs/research.md) · [How I'd use this at Sporting KC](docs/club_workflow.md)
 
@@ -82,6 +85,13 @@ After M4, run `uv run python scripts/explore_lineups.py` and open
 [11 · Starting lineups](notebooks/11_lineups.ipynb). I check how stable
 player OBV is and whether changes in the starting XI help explain M4's
 2025 forecast errors. The script saves tables in `outputs/lineups_2025/`.
+
+### Validate confirmed lineups on 2025
+
+After M4, run `uv run python scripts/validate_lineups.py` and open
+[12 · Personnel](notebooks/12_personnel.ipynb). M5 uses the same sampling
+settings as M4. Rerun to resume completed dates. The comparison and
+lineup revisions are in `outputs/personnel_2025/`.
 
 ## Checks
 

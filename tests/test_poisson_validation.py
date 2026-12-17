@@ -98,3 +98,44 @@ def test_xg_changes_both_neutral_ratings_and_match_rates_per_draw():
     assert game.away_rate == pytest.approx(1.5 / 2 / 3)
     assert game.home_rating == pytest.approx(1.5 * (2 - 1 / 3))
     assert game.away_rating == pytest.approx(1.5 * (1 / 2 - 3))
+
+
+def test_lineup_shift_uses_paired_draws_and_leaves_neutral_ratings_alone():
+    post = samples().assign(gamma=("sample", [0., 1.]))
+    schedule = pd.DataFrame({
+        "home_team_id": "A", "away_team_id": "B", "neutral_ground": True,
+        "lineup_gap": [0.4, -0.4, 0., np.nan],
+    })
+    games = m2.predict_day(post, schedule, seed=1)
+    assert games.home_rating.eq(0).all() and games.away_rating.eq(0).all()
+    assert games.home_rate.iloc[0] == pytest.approx(0.5 + np.exp(0.2))
+    assert games.away_rate.iloc[0] == pytest.approx(0.5 + np.exp(-0.2))
+    assert games.p_home.iloc[0] == pytest.approx(games.p_away.iloc[1])
+    np.testing.assert_allclose(games.home_rate.iloc[2:], 1.5)
+
+
+def test_missing_gap_uses_saved_m4_by_fixture_and_rescores():
+    from team_strength.models.personnel import evaluate_lineups
+    from team_strength.validation import score_predictions
+
+    schedule = pd.DataFrame({
+        "match_id": range(6), "match_date": 2, "history_through": 1, "history_matches": 10,
+        "home_team_id": "A", "away_team_id": "B", "neutral_ground": True, "outcome": "home",
+        "lineup_gap": [np.nan, 0., 0.1, 0.2, 0.3, 0.4],
+    })
+    usual = m2.predict_day(samples(), schedule, seed=1)
+    baseline = score_predictions(m2.predict_day(
+        samples().assign(mu=("sample", np.log([2., 3.]))), schedule, seed=1
+    ))
+    post = samples().assign(gamma=("sample", [0.5, 0.5]))
+    games = m2.predict_day(post, schedule, seed=1)
+    for column in [*PROBABILITIES, "home_rate", "away_rate"]:
+        games[f"usual_{column}"] = usual[column]
+    scored, effects = evaluate_lineups(games, baseline.iloc[::-1])
+    assert scored.fallback.sum() == 1
+    assert scored.log_loss.iloc[0] == baseline.log_loss.iloc[0]
+    assert pd.isna(scored.usual_p_home.iloc[0])
+    revisions = effects["revisions"].set_index("match_id")
+    assert 0 not in revisions.index
+    assert revisions.loc[1, "home_shift_pp"] == pytest.approx(0)
+    assert revisions.loc[5, "change_vs_usual"] < 0

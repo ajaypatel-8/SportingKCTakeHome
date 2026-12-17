@@ -45,3 +45,18 @@ def test_likelihood_uses_own_creation_and_opposing_concessions():
     observed = model.compile_logp(vars=model.observed_RVs, sum=False)(point)
     expected = poisson.logpmf([2, 0], np.exp([0.16, -0.13]))
     np.testing.assert_allclose(np.ravel(observed), expected)
+
+
+def test_lineup_likelihood_splits_log_shift_and_keeps_missing_matches():
+    games = pd.DataFrame({
+        "side": "home", "match_id": [1, 2], "team_id": "A", "opponent_team_id": "B",
+        "goals_for": 2, "goals_against": 0, "neutral_ground": True,
+        "home_xgf": 0., "home_xga": 0., "away_xgf": 0., "away_xga": 0.,
+        "lineup_gap": [0.4, np.nan],
+    })
+    model = build_model(games, use_xg=True)
+    point = model.initial_point()
+    point.update(mu=np.array(0.), gamma=np.array(0.5))
+    observed = model.compile_logp(vars=model.observed_RVs, sum=False)(point)
+    expected = poisson.logpmf([2, 2, 0, 0], np.exp([0.1, 0., -0.1, 0.]))
+    np.testing.assert_allclose(np.ravel(observed), expected)

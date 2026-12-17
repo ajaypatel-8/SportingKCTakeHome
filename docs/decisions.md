@@ -230,10 +230,10 @@ when I dig into Sporting KC's defense.
 
 ### Do lineup changes explain where M4 misses?
 
-**I'll test one lineup adjustment in M5.** Among outfield players with at
+**I tested one lineup adjustment in M5.** Among outfield players with at
 least 900 minutes in the same role each year, year-to-year correlations
 for total OBV per 90 ranged from 0.54 to 0.69. Defensive action OBV was
-close to zero across roles, so I'll hold off on splitting attack and defense.
+close to zero across roles, so I held off on splitting attack and defense.
 
 I [compared each starting XI](../notebooks/11_lineups.ipynb) with the club's
 previous ten, using fewer when necessary. I rated both today's and past
@@ -245,8 +245,31 @@ Across 509 matches, the home team's relative lineup advantage had a weak
 correlation with actual minus expected home goal difference (0.068).
 In the top fifth, home teams beat M4's forecast by 0.31 goals per match
 on average. Across the other four fifths the correlation was just 0.002.
-The pattern was uneven, so I'll test a single coefficient without a cutoff.
+The pattern was uneven, so I used a single coefficient without a cutoff.
 
-I'll compare M5 with M4 on all 510 matches, assuming both XIs were known
-before kickoff. I'll keep M4's forecast if either lineup or its history
-is missing. Hypothetical swaps stay separate from scored forecasts.
+### Does knowing the starting XI improve forecasts?
+
+**I'm keeping M4 for team ratings and pre-match forecasts.** I [compared
+M5 with M4](../notebooks/12_personnel.ipynb) on all 510 matches in 2025,
+assuming both XIs were known before kickoff. I used M4 for San Diego's
+debut. Log loss fell from 1.04432 to 1.04410. The change was small relative
+to its uncertainty (−0.00022, paired SE 0.00196 grouped by date). Brier
+scores were nearly identical at 0.62734 and 0.62733.
+
+M5 adds half of γ times the home minus away lineup gap to the home log
+scoring rate and subtracts it from the away rate. I use a Normal prior
+with mean 0 and SD 0.5 for γ. Missing gaps enter training as zero.
+The last pre-match fit put γ at 0.35 (90% credible interval 0.04 to 0.66).
+All 97 fits passed the sampling checks with no divergences.
+
+**I'll keep M5 for exploring lineup scenarios.** Using the same M5 draws
+with and without the lineup gap, home win probability moved by 1.68
+percentage points on average in absolute terms across 509 matches.
+For the largest fifth of gaps, that rose to 4.02 points. The log loss
+gain over M4 in that group was too uncertain to justify a cutoff.
+
+Against St. Louis City, Sporting KC's win probability went from 40.8%
+to 47.8%. Most of the gap came from St. Louis fielding a lower-rated XI
+than usual. Against San Jose, the estimate rose from 48.8% to 54.4% and
+Sporting KC lost 2–1. These are forecast revisions. They don't tell us
+what would have happened if a coach had started a different player.
