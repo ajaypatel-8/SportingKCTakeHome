@@ -14,6 +14,11 @@ Its log loss was 1.04763, close to Elo's 1.04946. Adding the confirmed
 starting lineups (M5) lowered log loss to 1.04257. I use M4 for team
 ratings and M5 to update the forecast once both teams announce their XIs.
 
+M4 and the [rankings I estimated from closing odds](notebooks/15_benchmarks.ipynb)
+both put Sporting KC 30th. Across MLS, the rankings were closely aligned
+(Spearman ρ = 0.92). The market did better on individual matches, with
+a log loss of 1.01796.
+
 [Decisions](docs/decisions.md) · [Research notes](docs/research.md) · [How I'd use this at Sporting KC](docs/club_workflow.md)
 
 ## Run the analysis
@@ -117,6 +122,14 @@ each on all 1,513 matches. `outputs/ratings/` holds the ratings, attack
 and defense estimates, posterior draws and diagnostics. The historical
 charts use saved pre-match forecasts, including revised 2026 fits when
 available.
+
+### Compare with the betting market (optional)
+
+Save [Football-Data's USA CSV](https://www.football-data.co.uk/new/USA.csv)
+as `data/raw/market/USA.csv`. After fitting the ratings, run
+`uv run python scripts/compare_market.py` and open
+[15 · Benchmarks](notebooks/15_benchmarks.ipynb). The notebook saves
+three plots in `outputs/figures/benchmarks/`. Odds only enter this comparison.
 
 ## Checks
 

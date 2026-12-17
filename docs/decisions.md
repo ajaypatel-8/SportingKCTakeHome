@@ -363,3 +363,32 @@ put Sporting KC 29th. It also put New England 6th and LAFC 15th, versus
 24th and 3rd in M4. Equal weights over three seasons may be slow to pick
 up changes in form. These are descriptive checks. I judge forecasts on
 the walk-forward results.
+
+### How do I compare with the betting market?
+
+I use [Football-Data](https://www.football-data.co.uk/usa.php) average
+[closing odds](https://www.football-data.co.uk/notes.txt) for home, draw
+and away. I match each 2026 regular-season fixture by home and away club,
+check the score and allow a one-day date difference. I normalize inverse
+odds to sum to one and score those probabilities on the same 510 matches.
+The market may have information that was unavailable at our cutoff.
+
+For a league ranking, I regress the log ratio of home to away win
+probability on a common home advantage and the difference between club
+ratings. This estimates how the market viewed each team across 2026.
+It gives me a season average to compare with the final M4 snapshot.
+I didn't use odds to train or choose the model.
+
+**The rankings agreed more than the match forecasts.** In the
+[benchmark comparison](../notebooks/15_benchmarks.ipynb), M4 and the
+market had a rank correlation of 0.92 and picked the same five clubs
+at each end of the table. Both put Sporting KC last. For 28 of 30 clubs,
+the market rank fell within M4's 90% rank interval. Some intervals were
+wide, and the two rankings cover different time periods.
+
+The closing market beat both models on log loss (1.01796 vs. 1.04763
+for M4 and 1.04257 for M5) and Brier score (0.60874 vs. 0.62954 and
+0.62596). Even with Sporting KC ranked last, our forecasts were optimistic.
+Summing three times the win probability plus the draw probability over
+their 34 games gave 33.5 expected points for M4, 33.8 for M5 and 29.0
+for the market. Sporting KC finished with 26.
