@@ -10,6 +10,8 @@ wanted to see how much uncertainty there was in each team's rating and
 let teams with only a few matches draw on what I'd learned about the
 rest of the league.
 
+Here are some links to relevant documents from my work:
+
 [Read the four-slide presentation (PDF)](presentation/MLS%20Team%20Strength.pdf) · [Editable PowerPoint with speaker notes](presentation/MLS%20Team%20Strength.pptx)
 
 [Model decisions and limitations](docs/decisions.md) · [Research](docs/research.md) · [Club workflow](docs/club_workflow.md) · [Reproduce the results](#reproduce-the-results)
@@ -61,7 +63,7 @@ to +0.96 when the home team did.
 
 I also checked how closely the predicted margins matched the results.
 M4 projected home margins of −0.23 and +0.93 goals per match in the two
-outer groups. In the middle group, it projected +0.34 and we saw +0.56.
+outer groups, which was a positive sanity check. In the middle group, it projected +0.34 and we saw +0.56.
 
 I'd use M5 as a matchday update once both teams announce their starting
 lineups. I assumed the recorded starters were known before kickoff.
