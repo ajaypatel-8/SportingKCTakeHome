@@ -19,7 +19,7 @@ teams and 1.95 against us. I'd start with transitions. In our final 17
 matches, we allowed 0.54 transition xG per game away and 0.22 at home.
 Both groups of opponents averaged 0.34 at those venues against other clubs.
 
-I'd pull [home and away matches](../notebooks/17_skc.ipynb) against two
+I'd pull [home and away matches](../notebooks/05_club_analysis/17_skc.ipynb) against two
 opponents we faced twice in that stretch.
 
 - **FC Dallas** created 1.02 transition xG in Dallas and none in Kansas City.
@@ -47,7 +47,7 @@ For our visit to LA Galaxy on March 15, 2026, I used data through March 14.
 LA was still the favorite. Holding M5 fixed, the two lineups together
 raised our win probability by 4.6 percentage points. We won 2–1, but I'd
 put more weight on the modest improvement in log loss across
-[all 510 matches](../notebooks/13_validation_2026.ipynb), from 1.0476 to 1.0426 to show the effectiveness of this approach in a larger sample.
+[all 510 matches](../notebooks/04_validation_and_ratings/13_validation_2026.ipynb), from 1.0476 to 1.0426 to show the effectiveness of this approach in a larger sample.
 
 M5 compares each XI's historical On-Ball Value (OBV) with recent lineups.
 For the usual lineup forecast, I set that gap to zero for both clubs.

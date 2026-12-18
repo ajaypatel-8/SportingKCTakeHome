@@ -37,7 +37,7 @@ misses off-ball runs, so it only captures part of a player's contribution.
 ## Closing market odds
 
 I used [Football-Data's USA.csv](https://www.football-data.co.uk/new/USA.csv)
-for the [market comparison](../scripts/compare_market.py). The December 17,
+for the [market comparison](../scripts/analysis/compare_market.py). The December 17,
 2026 snapshot covered all 510 MLS regular-season matches in the test set.
 I matched teams by home and away club, checked the scores and allowed a
 one-day difference in fixture dates.

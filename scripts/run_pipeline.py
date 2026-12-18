@@ -6,12 +6,8 @@ from shutil import copytree
 from tempfile import TemporaryDirectory
 
 import pandas as pd
-import prepare_data
-import run_audit
-import run_baseline
-import run_eda
-import run_elo
-import run_priors
+from development import run_baseline, run_elo, run_priors
+from preparation import prepare_data, run_audit, run_eda
 
 from team_strength import paths
 from team_strength.results import BASELINE, ELO, TEAM_MATCHES

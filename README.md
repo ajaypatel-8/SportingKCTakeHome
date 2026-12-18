@@ -109,14 +109,14 @@ to reuse completed dates.
 ```bash
 uv sync --locked
 uv run python scripts/run_pipeline.py
-uv run python scripts/validate_poisson.py
-uv run python scripts/validate_npxg.py
-uv run python scripts/validate_lineups.py
-uv run python scripts/validate_2026.py
-uv run python scripts/validate_2026.py --review
-uv run python scripts/fit_ratings.py
-uv run python scripts/explore_defense.py
-uv run python scripts/explore_skc.py
+uv run python scripts/validation/validate_poisson.py
+uv run python scripts/validation/validate_npxg.py
+uv run python scripts/validation/validate_lineups.py
+uv run python scripts/validation/validate_2026.py
+uv run python scripts/validation/validate_2026.py --review
+uv run python scripts/analysis/fit_ratings.py
+uv run python scripts/analysis/explore_defense.py
+uv run python scripts/analysis/explore_skc.py
 ```
 
 The review step refits flagged dates with stricter sampling settings.
@@ -126,7 +126,7 @@ forecasts in `outputs/validation_2026/`. The final ratings in `outputs/ratings/`
 all 1,513 matches. I never use those end-of-season ratings to score earlier games.
 
 **Optional market comparison.** Save [Football-Data's USA CSV](https://www.football-data.co.uk/new/USA.csv)
-as `data/raw/market/USA.csv` and run `uv run python scripts/compare_market.py`.
+as `data/raw/market/USA.csv` and run `uv run python scripts/analysis/compare_market.py`.
 I used closing odds only as a benchmark. 
 
 **Full dashboard.** Run `uv run python scripts/build_dashboard.py` and open
@@ -144,25 +144,28 @@ I [packaged the public preview separately](docs/dashboard.md) for the README dow
 ### Where to look
 
 The Python code in [src/team_strength](src/team_strength/) handles data
-preparation, modeling and analysis. The [notebooks](notebooks/) read saved
-results. Open them in VS Code with the project's `.venv` kernel.
+preparation, modeling and analysis. The [scripts](scripts/) are grouped by
+task. Start with `run_pipeline.py` to prepare the data and run the baselines.
+
+I numbered the [notebooks](notebooks/) in the order I worked through the project.
+They read saved results. Open them in VS Code with the project's `.venv` kernel.
 
 | Question | Notebook |
 | --- | --- |
-| What's in the data? | 01–02 |
-| What do the baselines and priors look like? | 03–05 |
-| What did I try in development? | 06–12 |
-| Did the ratings predict future results? | [13 · Validation](notebooks/13_validation_2026.ipynb) |
-| How do teams compare? | [14 · Ratings](notebooks/14_ratings.ipynb) and [15 · Market](notebooks/15_benchmarks.ipynb) |
-| What changed for Sporting KC? | [16 · Defense](notebooks/16_defense.ipynb) and [17 · Season review](notebooks/17_skc.ipynb) |
+| What's in the data? | [01–02](notebooks/01_data/) |
+| What do the baselines and priors look like? | [03–05](notebooks/02_baselines_and_priors/) |
+| What did I try in development? | [06–12](notebooks/03_development/) |
+| Did the ratings predict future results? | [13 · Validation](notebooks/04_validation_and_ratings/13_validation_2026.ipynb) |
+| How do teams compare? | [14 · Ratings](notebooks/04_validation_and_ratings/14_ratings.ipynb) and [15 · Market](notebooks/04_validation_and_ratings/15_benchmarks.ipynb) |
+| What changed for Sporting KC? | [16 · Defense](notebooks/05_club_analysis/16_defense.ipynb) and [17 · Season review](notebooks/05_club_analysis/17_skc.ipynb) |
 
 Three additional experiments are independent of the final ratings and were rather things I had tested out of curiosity and exploration.
 After the main run, generate their results with
 
 ```bash
-uv run python scripts/run_poisson.py       # 06 · 2024 posterior checks
-uv run python scripts/validate_recency.py  # 08 · M3, three time-decay settings
-uv run python scripts/explore_lineups.py   # 11 · Starting XI analysis
+uv run python scripts/development/run_poisson.py      # 06 · 2024 posterior checks
+uv run python scripts/validation/validate_recency.py  # 08 · M3, three time-decay settings
+uv run python scripts/development/explore_lineups.py  # 11 · Starting XI analysis
 ```
 
 ### Checks

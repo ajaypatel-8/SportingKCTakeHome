@@ -19,7 +19,7 @@ starting lineups are available. Here's how I got there.
 
 I kept all 1,513 completed regular-season matches. I used official scores
 from `sb_matches` because team totals missed opposition own goals in 136
-records. The [audit](../notebooks/01_data_audit.ipynb) found no reliable
+records. The [audit](../notebooks/01_data/01_data_audit.ipynb) found no reliable
 kickoff times, so every match on a date uses the same history. I assume
 earlier dates' results were available by then.
 
@@ -41,12 +41,12 @@ all three outcomes and averaging over matches. Lower is better for both.
 
 ### What should a team model beat?
 
-[M0](../notebooks/03_baseline_validation.ipynb) used league outcome frequencies.
+[M0](../notebooks/02_baselines_and_priors/03_baseline_validation.ipynb) used league outcome frequencies.
 It came within 0.87 percentage points of each outcome's overall frequency, yet gave home
 teams only a 43.9–45.4% chance of winning. Matching the overall rate tells
 me little about whether teams given a 60% chance win that often.
 
-For [M1](../notebooks/04_elo.ipynb), I used Elo-Davidson to model draws
+For [M1](../notebooks/02_baselines_and_priors/04_elo.ipynb), I used Elo-Davidson to model draws
 explicitly. I estimated home advantage and draw weight from 2024 and tested
 16 settings in 2025. I chose $K=20$ and retained 75% of each club's gap
 from average over the offseason. With only one offseason to learn from,
@@ -66,7 +66,7 @@ $$
 $$
 
 Here $\mu$ is the neutral log scoring rate. I use one home effect $h$
-because [club-specific effects](../notebooks/02_exploratory_analysis.ipynb)
+because [club-specific effects](../notebooks/01_data/02_exploratory_analysis.ipynb)
 showed little persistence. On neutral ground I set the venue adjustment
 to zero. Stronger attack $A$ raises scoring and stronger defense $D$
 reduces the opponent's scoring.
@@ -97,7 +97,7 @@ h \sim \mathcal{N}(0.20, 0.15), \quad
 \sigma_A,\sigma_D \overset{\mathrm{ind}}{\sim} \mathrm{HalfNormal}(0.20)
 $$
 
-I [simulated 2,000 seasons per scale](../notebooks/05_bayesian_poisson.ipynb).
+I [simulated 2,000 seasons per scale](../notebooks/02_baselines_and_priors/05_bayesian_poisson.ipynb).
 At 0.25, 20% of seasons included a team scoring 10+ in a match. At 0.20
 that fell to 11.2%. At 0.15 the clubs looked too similar.
 
@@ -105,7 +105,7 @@ that fell to 11.2%. At 0.15 the clubs looked too similar.
 
 ### Did the model reproduce 2024?
 
-The [2024 fit](../notebooks/06_poisson_fit.ipynb) used four NUTS chains
+The [2024 fit](../notebooks/03_development/06_poisson_fit.ipynb) used four NUTS chains
 with 1,000 warmup steps and 1,000 retained draws each. There were no
 divergences and maximum R-hat was 1.006. All ten observed statistics fell
 inside their 90% posterior predictive intervals. The median simulated
@@ -113,7 +113,7 @@ season still had fewer scoreless draws than we saw (23 vs. 30).
 
 ### What improved forecasts in 2025?
 
-I [refit M2 daily](../notebooks/07_poisson_validation.ipynb) using all
+I [refit M2 daily](../notebooks/03_development/07_poisson_validation.ipynb) using all
 earlier dates. For San Diego's debut I drew its effects from the learned
 league distributions. For each posterior draw I used the Skellam distribution
 of the goal difference to calculate win, draw and loss probabilities, then
@@ -134,7 +134,7 @@ These approximate standard errors ignore dependence across dates and model selec
 
 ### Should older matches count less?
 
-[M3](../notebooks/08_recency.ipynb) weighted each match's log likelihood
+[M3](../notebooks/03_development/08_recency.ipynb) weighted each match's log likelihood
 by $w_i = 2^{-t_i/T}$, where $t_i$ is days since the match and $T$ is the
 half-life. I left weights unnormalized so an offseason would pull ratings
 back toward average.
@@ -150,7 +150,7 @@ Sporting KC's goal difference fell from −0.29 to −1.12 per match between
 halves of 2025. Their non-penalty expected goal (npxG) difference barely
 moved. I wanted to know how much that distinction mattered for forecasting.
 
-[M4](../notebooks/09_npxg.ipynb) still predicts goals. For both npxG created
+[M4](../notebooks/03_development/09_npxg.ipynb) still predicts goals. For both npxG created
 and conceded, I use the club's average over $n$ earlier matches, centered
 on the league average. I give the league average five matches of weight.
 
@@ -168,7 +168,7 @@ at zero for both features. I apply the same cutoff to every training row.
 The raw averages don't adjust for schedule difficulty.
 
 **I chose M4.** Log loss improved over M2 in both halves (overall change
-−0.00409, SE 0.00177). I [screened eight more stats](../notebooks/10_feature_screen.ipynb).
+−0.00409, SE 0.00177). I [screened eight more stats](../notebooks/03_development/10_feature_screen.ipynb).
 Only transition xG helped predict both scoring and conceding, by less than
 0.003 goals per match in RMSE. I saved it for the club analysis.
 
@@ -178,12 +178,12 @@ one divergence each. Dropping both barely changed the gain (−0.00425).
 
 ### What do the starters add?
 
-I [rated players](../notebooks/11_lineups.ipynb) using historical On-Ball
+I [rated players](../notebooks/03_development/11_lineups.ipynb) using historical On-Ball
 Value per 90, shrunk toward their positional average with 900 minutes of
 prior weight. I compared each XI with its previous ten complete lineups
 (or fewer), rating all players at the same cutoff.
 
-In [M5](../notebooks/12_personnel.ipynb), $L$ is the home lineup change
+In [M5](../notebooks/03_development/12_personnel.ipynb), $L$ is the home lineup change
 minus the away change. I add $\gamma L/2$ to the home log rate and subtract
 it from the away log rate, with $\gamma \sim \mathcal{N}(0,0.50)$.
 Missing gaps enter training as zero. I fall back to M4 for forecasts
@@ -196,7 +196,7 @@ matchday test, assuming recorded starters were known before kickoff.
 
 ### Did the ratings predict future results?
 
-I started with 1,003 matches and [forecast all 510 fixtures](../notebooks/13_validation_2026.ipynb)
+I started with 1,003 matches and [forecast all 510 fixtures](../notebooks/04_validation_and_ratings/13_validation_2026.ipynb)
 across 89 dates without further feature or prior changes.
 
 | Model | Log loss | Brier |
@@ -231,11 +231,11 @@ and maximum R-hat 1.0091. Excluding those dates preserved the ordering.
 
 ### How do the rankings compare with the market?
 
-I [fit the closing ratings](../notebooks/14_ratings.ipynb) on all 1,513
+I [fit the closing ratings](../notebooks/04_validation_and_ratings/14_ratings.ipynb) on all 1,513
 matches, ranking teams by mean strength and ranking them again within
 each draw to measure uncertainty. Historical ratings use pre-match fits.
 
-For an [external benchmark](../notebooks/15_benchmarks.ipynb), I normalized
+For an [external benchmark](../notebooks/04_validation_and_ratings/15_benchmarks.ipynb), I normalized
 inverse [closing odds](https://www.football-data.co.uk/usa.php) to sum to
 one. I regressed $\log(p_H/p_V)$ on a common home advantage and the difference
 between club ratings. This compares the market's season average with M4's
@@ -258,13 +258,13 @@ external benchmark.
 −0.91 to −0.43, rank range 27–30 across the middle 90% of draws). Against
 an average opponent we'd score 1.37 (23rd) and concede 2.03 (30th).
 
-We [allowed 0.50 more npxG per match](../notebooks/16_defense.ipynb) than
+We [allowed 0.50 more npxG per match](../notebooks/05_club_analysis/16_defense.ipynb) than
 MLS average. Splitting the interaction equally, shot volume accounted for
 0.26 and shot quality for 0.24. Our keepers faced 77.8 post-shot xG and
 conceded 74 comparable goals after excluding penalties and own goals.
 I'd investigate how opponents got those shots first.
 
-[Transition xG conceded](../notebooks/17_skc.ipynb) fell from 0.77 to 0.37
+[Transition xG conceded](../notebooks/05_club_analysis/17_skc.ipynb) fell from 0.77 to 0.37
 between halves of 2026. The improvement began before our first 4-4-2
 start and personnel changed too. I'd [review away games with the staff](club_workflow.md)
 before attributing the change to tactics.
