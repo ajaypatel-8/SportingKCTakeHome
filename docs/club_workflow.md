@@ -15,6 +15,8 @@ On the road, we still allowed nearly two per game.
 | Home | 2.21 | 1.49 |
 | Away | 1.91 | 1.95 |
 
+![Sporting KC's full-season profile. We conceded 0.50 more npxG per match than the MLS average, split between shot volume (0.26) and chance quality (0.24).](images/team_analysis.png)
+
 Our last eight away opponents averaged 1.44 npxG at home against everyone
 else. I'd start by pulling clips of their box entries after we lost possession.
 

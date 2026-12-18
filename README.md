@@ -76,6 +76,8 @@ them accessible to others across the club. It's not perfect by any means,
 but it's an example of what an internal analytics tool at Sporting KC could
 look like and how different departments might use our models.
 
+![MLS ratings with 90% credible intervals. Sporting KC ranks 30th at −0.66 goals per match.](docs/images/league_overview.png)
+
 [Download the dashboard (ZIP, 2.5 MB)](https://github.com/ajaypatel-8/SportingKCTakeHome/raw/refs/heads/main/presentation/SportingKC.zip)
 
 Unzip the file and open `SportingKC.html` in a browser. It works offline.
