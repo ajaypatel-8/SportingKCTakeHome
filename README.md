@@ -56,10 +56,19 @@ probabilistic forecasts.
 | Add the starting lineups (M5) | 1.04257 |
 | Closing betting market | 1.01796 |
 
-I decided to use M4 for team ratings. It was competitive with Elo and separates
-attack from defense. When I sorted matches into five groups by the
-pre-match rating gap, the home team's average goal difference rose
-from −0.23 to +0.96, showing that our model was on the right track. M4 still expected only 117 draws against 130 observed, something I'd like to look into with more time.
+I chose M4 for team ratings because it was competitive with Elo and
+separates attack from defense. It underestimated draws in 2026, predicting
+117 across the season when there were 130.
+
+**Did stronger teams perform better?** I sorted matches by the home team's
+pre-match rating minus the away team's and split them into five groups of
+102. The home team's average goal difference rose with each group, from
+−0.23 goals per match when the visitors had the biggest rating advantage
+to +0.96 when the home team did.
+
+I also checked how closely the predicted margins matched the results.
+M4 projected home margins of −0.23 and +0.93 goals per match in the two
+outer groups. In the middle group, it projected +0.34 and we saw +0.56.
 
 I'd use M5 as a matchday update once both teams announce their starting eleven. One assumption here is that recorded lineups were available before kickoff, which may not always be the case.
 Closing odds gave better forecasts and may reflect later information that isn't explicitly available to us in the given datasets. The team rankings I estimated from those odds agreed closely with M4

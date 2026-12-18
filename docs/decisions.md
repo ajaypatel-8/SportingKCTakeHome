@@ -209,9 +209,10 @@ across 89 dates without further feature or prior changes.
 
 - **M4 improved on M2** (−0.00747, SE 0.00233). Its edge over Elo was
   small relative to the uncertainty (−0.00184, SE 0.00485).
-- **Larger rating gaps predicted larger margins.** Sorting fixtures by
-  home minus away strength, observed home margins rose across five equal
-  groups from −0.23 to +0.96 goals.
+- **Higher-rated teams did better.** I sorted fixtures by pre-match home
+  rating minus away rating. Across five equal groups, the home team's
+  average goal difference rose steadily (−0.23, +0.09, +0.56, +0.80 and
+  +0.96 goals per match).
 - **M4 underestimated draws** (117 expected, 130 observed). Most of the
   shortfall came from draws of 2–2 or higher (40 vs. 58).
 - **M5 improved on M4** (−0.00505, SE 0.00259). I'd use it once both
@@ -267,3 +268,21 @@ I'd investigate how opponents got those shots first.
 between halves of 2026. The improvement began before our first 4-4-2
 start and personnel changed too. I'd [review away games with the staff](club_workflow.md)
 before attributing the change to tactics.
+
+## Limitations
+
+- **Ratings can be slow to pick up changes.** M4 gives every match equal
+  weight, so a match in 2024 counts as much as one last week. Sporting KC's
+  npxG difference improved from −1.06 to −0.40 per
+  match between halves of 2026, while its average pre-match rating slipped
+  from −0.58 to −0.67. I'd check recent performances before drawing
+  conclusions about the impact of a tactical change.
+- **M4 underestimated high-scoring draws.** I expected 40 draws of 2–2 or
+  higher and we saw 58. Teams can change how they play once they take the
+  lead or fall behind. M4 doesn't capture those shifts. I'd test whether
+  allowing the two teams' scoring rates to move together improves draw
+  forecasts across more seasons.
+- **M5 can't isolate one player's impact.** I assumed the recorded starters
+  were known before kickoff. M5 adjusts the forecast for both lineups
+  together, so I wouldn't use it to estimate how many goals a potential
+  signing would add.
