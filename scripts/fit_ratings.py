@@ -8,13 +8,11 @@ from team_strength.data.loaders import load_tables
 from team_strength.data.preparation import build_team_matches
 from team_strength.models import npxg, ratings
 from team_strength.models.personnel import prematch_gap
-from team_strength.results import write_tables
+from team_strength.results import validation_folder, write_tables
 
 
 def load_history(model, sides):
-    folder = paths.OUTPUTS / "validation_2026"
-    if (folder / "review" / "sampling_review.csv").exists():
-        folder = folder / "review"
+    folder = validation_folder()
     file = "poisson_npxg_2025.csv" if model == "M4" else "poisson_lineup_2025.csv"
     frames = [
         pd.read_csv(path, dtype={"match_id": str, "home_team_id": str, "away_team_id": str},

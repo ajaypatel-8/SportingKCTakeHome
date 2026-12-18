@@ -12,7 +12,7 @@ from team_strength.models.comparison import replace_reviewed
 from team_strength.models.elo import evaluate_selected
 from team_strength.models.personnel import evaluate_lineups, prematch_gap
 from team_strength.models.poisson_validation import validation_tables, walk_forward
-from team_strength.results import write_tables
+from team_strength.results import write_validation
 
 
 def main():
@@ -78,6 +78,7 @@ def main():
         models["M4"], pd.concat(fits, ignore_index=True), baseline, elo,
         m2=models["M2"], m5=models["M5"],
     )
+    shifts = None
     if review:
         keys = ["model", "match_date"]
         metrics = ["divergences", "max_r_hat", "min_bulk_ess", "min_tail_ess", "review"]
@@ -85,10 +86,8 @@ def main():
         shifts = shifts.merge(first[keys + metrics], on=keys, validate="1:1")
         shifts = shifts.merge(tables["daily"][keys + metrics], on=keys, validate="1:1",
                               suffixes=("_before", "_after"))
-        tables["sampling_review"] = shifts
         print(shifts.to_string(index=False, float_format="{:.5f}".format))
-    write_tables(folder, tables | effects)
-    write_tables(folder / "predictions", models)
+    write_validation(original, tables | effects, models, review_report=shifts)
     print(tables["comparison"].round(6).to_string(index=False))
     print(tables["paired"].round(6).to_string(index=False))
 

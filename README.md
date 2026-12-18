@@ -96,6 +96,9 @@ results and full dashboard. Put the six supplied `sb_*.csv` files in
 `data/raw/statsbomb/` and the two `sk_*.csv` files in `data/raw/skillcorner/`.
 The audit checks all eight files. The models use StatsBomb data.
 
+PyTensor uses a C++ compiler for the Bayesian fits. If you hit a compiler
+error on a Mac, check that your Xcode Command Line Tools and macOS SDK are compatible.
+
 From the repo root, run the following in order. The first script prepares
 the development data, league baseline, Elo and prior checks. The daily
 Bayesian fits take the most time. Rerun an interrupted validation command
@@ -115,8 +118,9 @@ uv run python scripts/explore_skc.py
 ```
 
 The review step refits flagged dates with stricter sampling settings.
-Use `outputs/validation_2026/review/` when present, otherwise
-`outputs/validation_2026/`. The final ratings in `outputs/ratings/` use
+The scripts and notebooks use the reviewed forecasts when they cover
+the flagged dates from the current run. Otherwise, they use the original
+forecasts in `outputs/validation_2026/`. The final ratings in `outputs/ratings/` use
 all 1,513 matches. I never use those end-of-season ratings to score earlier games.
 
 **Optional market comparison.** Save [Football-Data's USA CSV](https://www.football-data.co.uk/new/USA.csv)

@@ -4,7 +4,7 @@ import pandas as pd
 
 from team_strength import paths
 from team_strength.analysis.benchmarks import benchmark_tables
-from team_strength.results import write_tables
+from team_strength.results import validation_folder, write_tables
 
 
 def main():
@@ -12,9 +12,7 @@ def main():
     odds = pd.read_csv(paths.RAW / "market" / "USA.csv", encoding="utf-8-sig",
                        usecols=["League", "Season", "Date", "Home", "Away", "HG", "AG",
                                 "AvgCH", "AvgCD", "AvgCA"])
-    folder = paths.OUTPUTS / "validation_2026"
-    if (folder / "review" / "sampling_review.csv").exists():
-        folder = folder / "review"
+    folder = validation_folder()
     games = [
         pd.read_csv(folder / "predictions" / f"{name}.csv", parse_dates=["match_date"],
                     dtype={"match_id": str, "home_team_id": str, "away_team_id": str})

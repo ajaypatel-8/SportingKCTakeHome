@@ -50,7 +50,7 @@ put more weight on the modest improvement in log loss across
 [all 510 matches](../notebooks/13_validation_2026.ipynb), from 1.0476 to 1.0426.
 
 M5 compares each XI's historical On-Ball Value (OBV) with recent lineups.
-The `usual_p_` columns for match `4037621` set that gap to zero.
+For the usual lineup forecast, I set that gap to zero for both clubs.
 We can't isolate the impact of swapping one player.
 
 ## Recruitment and roster construction

@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from team_strength import paths
+from team_strength.results import validation_folder
 from team_strength.visualization.dashboard import (
     league_table,
     matchups,
@@ -43,9 +44,7 @@ def main():
         pairs = pairwise_comparisons(clubs, features, draws)
         print("Calculating home, neutral and away forecasts…", flush=True)
         scenarios = matchups(clubs, features, draws)
-    validation = paths.OUTPUTS / "validation_2026"
-    if (validation / "review" / "sampling_review.csv").exists():
-        validation = validation / "review"
+    validation = validation_folder()
     predictions = validation / "predictions"
     history = replays(pd.read_csv(predictions / "M4.csv"), pd.read_csv(predictions / "M5.csv"))
     scores = pd.read_csv(validation / "comparison.csv")
