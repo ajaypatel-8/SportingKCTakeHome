@@ -8,7 +8,7 @@ I started with a league baseline, then tested Elo and a series of
 Bayesian models. I landed on a hierarchical Bayesian model because I
 wanted to see how much uncertainty there was in each team's rating and
 let teams with only a few matches draw on what we learned about the
-rest of the league.
+rest of the league. OpenAI's Codex tool was used to accelerate development and execute my ideas here.
 
 Here are some links to relevant documents from my work:
 
