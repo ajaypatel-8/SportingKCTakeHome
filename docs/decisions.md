@@ -269,20 +269,36 @@ between halves of 2026. The improvement began before our first 4-4-2
 start and personnel changed too. I'd [review away games with the staff](club_workflow.md)
 before attributing the change to tactics.
 
-## Limitations
+## Limitations and future work
 
-- **Ratings can be slow to pick up changes.** M4 gives every match equal
-  weight, so a match in 2024 counts as much as one last week. Sporting KC's
-  npxG difference improved from −1.06 to −0.40 per
-  match between halves of 2026, while its average pre-match rating slipped
-  from −0.58 to −0.67. I'd check recent performances before drawing
-  conclusions about the impact of a tactical change.
-- **M4 underestimated high-scoring draws.** I expected 40 draws of 2–2 or
-  higher and we saw 58. Teams can change how they play once they take the
-  lead or fall behind. M4 doesn't capture those shifts. I'd test whether
-  allowing the two teams' scoring rates to move together improves draw
-  forecasts across more seasons.
-- **M5 can't isolate one player's impact.** I assumed the recorded starters
-  were known before kickoff. M5 adjusts the forecast for both lineups
-  together, so I wouldn't use it to estimate how many goals a potential
-  signing would add.
+- **Predictive performance and calibration.** Closing odds beat M4 on log
+  loss, and M4's edge over Elo was quite small. M4 underestimated draws
+  (117 expected, 130 observed), particularly those ending 2–2 or higher
+  (40 expected, 58 observed). I'd want to check whether this gap persists
+  across seasons.
+- **Responsiveness.** M4 gives every match equal weight. Between halves of
+  2026, Sporting KC's npxG difference improved from −1.06 to −0.40 per
+  match while its average pre-match rating slipped from −0.58 to −0.67.
+  The time decay I tested in M3 hurt forecasts in 2025. I'd try letting
+  attack and defense evolve separately over time.
+- **What drives attack and defense?** Our Sporting KC analysis breaks down
+  past performances, but M4 can't tell us how much attacking ability comes
+  from ball progression, chance creation or finishing. The defensive
+  rating also combines chance prevention, tackling ability and goalkeeping.
+  I'd work with coaches and performance analysts to identify which skills
+  would be most useful to isolate and how best to measure them.
+- **Individual player contributions.** M5 adjusts for both starting lineups
+  together and assumes we knew the starters before kickoff. To evaluate a
+  potential signing, I'd want to estimate the player's contribution, how
+  many minutes he'd play and whose minutes he'd take to see the opportunity
+  cost and benefits of adding that player.
+- **Match context and assumptions.** M4 accounts for opponent strength
+  when modeling goals, but the historical npxG averages don't. M4 also
+  assumes the teams score independently given their rates. Game state,
+  red cards or changes in tactics can affect both teams' chances of scoring.
+- **Data and generalizability.** I had three MLS seasons and only one for
+  final evaluation. I'd want more examples of past expansion teams and major
+  roster changes before relying on early-season ratings. I also left
+  SkillCorner data out of the model. I'd use tracking data to investigate how
+  quickly teams recover defensively after losing possession and how
+  compact they stay as they recover.
