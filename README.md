@@ -7,7 +7,7 @@ predict future match results.
 I started with a league baseline, then tested Elo and a series of
 Bayesian models. I landed on a hierarchical Bayesian model because I
 wanted to see how much uncertainty there was in each team's rating and
-let teams with only a few matches draw on what I'd learned about the
+let teams with only a few matches draw on what we learned about the
 rest of the league.
 
 Here are some links to relevant documents from my work:
@@ -37,9 +37,9 @@ non-penalty expected goals (npxG) per game. Those opponents averaged
 
 I started with 2024, chose the model based on 2025 results and ran it on all 510
 regular-season matches in 2026. I kept the model specification fixed and
-updated estimates using only earlier match dates. I scored the probabilities
+updated estimates using only earlier match dates. I then scored the probabilities
 of a home win, draw and away win. Lower log loss indicates better
-probabilistic forecasts.
+probabilistic forecasts from a model.
 
 | Forecast | 2026 log loss |
 | --- | ---: |
@@ -78,7 +78,7 @@ Sporting KC last.
 I built this dashboard to bring the results of this work together and make
 them accessible to others across the club. It's not perfect by any means,
 but it's an example of what an internal analytics tool at Sporting KC could
-look like and how different departments might use our models.
+look like and how different departments might use this initial model.
 
 ![MLS ratings with 90% credible intervals. Sporting KC ranks 30th at −0.66 goals per match.](docs/images/league_overview.png)
 
@@ -98,7 +98,7 @@ results and full dashboard. Put the six supplied `sb_*.csv` files in
 `data/raw/statsbomb/` and the two `sk_*.csv` files in `data/raw/skillcorner/`.
 The audit checks all eight files. The models use StatsBomb data.
 
-PyTensor uses a C++ compiler for the Bayesian fits. If you hit a compiler
+This is purely a debugging note but PyTensor uses a C++ compiler for the Bayesian fits. If you hit a compiler
 error on a Mac, check that your Xcode Command Line Tools and macOS SDK are compatible.
 
 From the repo root, run the following in order. The first script prepares
@@ -127,12 +127,11 @@ all 1,513 matches. I never use those end-of-season ratings to score earlier game
 
 **Optional market comparison.** Save [Football-Data's USA CSV](https://www.football-data.co.uk/new/USA.csv)
 as `data/raw/market/USA.csv` and run `uv run python scripts/compare_market.py`.
-I used closing odds only as a benchmark. See the [source file and checksum](docs/research.md#closing-market-odds)
-to check whether your download matches mine.
+I used closing odds only as a benchmark. 
 
 **Full dashboard.** Run `uv run python scripts/build_dashboard.py` and open
-`outputs/SportingKC.html` in a browser. Run the market comparison first
-to include market ranks, points and closing odds scores.
+`outputs/SportingKC.html` in a browser to access the full dashboard. Run the market comparison first
+to include market ranks, points and closing odds scores in the html.
 
 The full version adds 2026 match replays to Match Simulator. Team Analysis
 also includes match trends and video review filters. Replays use the original
@@ -157,7 +156,7 @@ results. Open them in VS Code with the project's `.venv` kernel.
 | How do teams compare? | [14 · Ratings](notebooks/14_ratings.ipynb) and [15 · Market](notebooks/15_benchmarks.ipynb) |
 | What changed for Sporting KC? | [16 · Defense](notebooks/16_defense.ipynb) and [17 · Season review](notebooks/17_skc.ipynb) |
 
-Three additional experiments are independent of the final ratings.
+Three additional experiments are independent of the final ratings and were rather things I had tested out of curiosity and exploration.
 After the main run, generate their results with
 
 ```bash
