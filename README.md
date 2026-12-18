@@ -10,6 +10,8 @@ wanted to see how much uncertainty there was in each team's rating and
 let teams with only a few matches draw on what I'd learned about the
 rest of the league.
 
+[Read the four-slide presentation (PDF)](presentation/MLS%20Team%20Strength.pdf) · [Editable PowerPoint with speaker notes](presentation/MLS%20Team%20Strength.pptx)
+
 [Model decisions and limitations](docs/decisions.md) · [Research](docs/research.md) · [Club workflow](docs/club_workflow.md) · [Reproduce the results](#reproduce-the-results)
 
 ## How good is Sporting KC?
@@ -119,7 +121,8 @@ all 1,513 matches. I never use those end-of-season ratings to score earlier game
 
 **Optional market comparison.** Save [Football-Data's USA CSV](https://www.football-data.co.uk/new/USA.csv)
 as `data/raw/market/USA.csv` and run `uv run python scripts/compare_market.py`.
-Odds only enter this comparison.
+I used closing odds only as a benchmark. See the [source file and checksum](docs/research.md#closing-market-odds)
+to check whether your download matches mine.
 
 **Full dashboard.** Run `uv run python scripts/build_dashboard.py` and open
 `outputs/SportingKC.html` in a browser. Run the market comparison first
@@ -129,6 +132,9 @@ The full version adds 2026 match replays to Match Simulator. Team Analysis
 also includes match trends and video review filters. Replays use the original
 pre-match forecasts. The opponent benchmarks in Team Analysis use the
 full season for retrospective review.
+
+**Public dashboard.** The HTML generated above contains match records.
+I [packaged the public preview separately](docs/dashboard.md) for the README download.
 
 ### Where to look
 

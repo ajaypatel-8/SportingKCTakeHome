@@ -33,3 +33,22 @@ compare xG and On-Ball Value (OBV) in a Bayesian team model. I used past
 OBV to compare the starting XI with each club's usual starters.
 [StatsBomb's OBV](https://blogarchive.statsbomb.com/news/introducing-on-ball-value-obv/)
 misses off-ball runs, so it only captures part of a player's contribution.
+
+## Closing market odds
+
+I used [Football-Data's USA.csv](https://www.football-data.co.uk/new/USA.csv)
+for the [market comparison](../scripts/compare_market.py). The December 17,
+2026 snapshot covered all 510 MLS regular-season matches in the test set.
+I matched teams by home and away club, checked the scores and allowed a
+one-day difference in fixture dates.
+
+I used the average closing decimal odds for a home win, draw and away win
+(`AvgCH`, `AvgCD`, `AvgCA`). I took their reciprocals and divided each
+by the sum of all three to remove the bookmaker margin. I used these
+probabilities only after selecting and evaluating the models.
+
+Football-Data updates the file over time. To check the full download,
+run `shasum -a 256 data/raw/market/USA.csv` from the repository root.
+The SHA-256 digest of the 799,386-byte file I used was
+`608886c5335c266e30de5a16445f9c5d00286e79ecde1b7006b1567d78c076e8`.
+A different digest can reflect changes outside the 2026 regular season.

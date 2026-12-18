@@ -1,14 +1,11 @@
 # How I'd use this at Sporting KC
 
-Where do we as a club stand in MLS, and what might change that assessment?
 At the end of 2026, my team strength model (M4) ranked us 30th overall,
-23rd in attack and 30th in defense. I'd open our weekly review with
-the difference between our home and away performances, which was fairly surprising.
+23rd in attack and 30th in defense. I'd start our weekly review by asking
+why our defense improved at home while we still allowed nearly two
+non-penalty expected goals (npxG) per match on the road.
 
 ## Coaching and tactical analysis
-
-We cut non-penalty expected goals (npxG) conceded at home.
-On the road, we still allowed nearly two per game.
 
 | npxG conceded per match | First 17 matches | Last 17 matches |
 | --- | ---: | ---: |
@@ -17,20 +14,24 @@ On the road, we still allowed nearly two per game.
 
 ![Sporting KC's full-season profile. We conceded 0.50 more npxG per match than the MLS average, split between shot volume (0.26) and chance quality (0.24).](images/team_analysis.png)
 
-Our last eight away opponents averaged 1.44 npxG at home against everyone
-else. I'd start by pulling clips of their box entries after we lost possession.
+Our last eight away opponents averaged 1.44 npxG at home against other
+teams and 1.95 against us. I'd start with transitions. In our final 17
+matches, we allowed 0.54 transition xG per game away and 0.22 at home.
+Both groups of opponents averaged 0.34 at those venues against other clubs.
 
-I'd [compare both St. Louis games](../notebooks/17_skc.ipynb). We conceded
-0.99 transition xG away in July and none at home in August. Against Minnesota
-we played at home first, but again conceded more transition xG on the road
-(0.92 vs. 0.07). I'd ask the coaches how
-many players they wanted behind the ball. Who covered the first forward
-pass when we lost possession? Was there something identifiable in our tactics causing this?
+I'd pull [home and away matches](../notebooks/17_skc.ipynb) against two
+opponents we faced twice in that stretch.
 
-I'd also look at turnovers where we stopped the attack. If we consistently
-left the first pass open, I'd work with the coaches on who should cover it
-and track how often opponents reached our box after turnovers in the next
-few away games.
+- **FC Dallas** created 1.02 transition xG in Dallas and none in Kansas City.
+- **Houston Dynamo** created 0.62 in Kansas City and none in Houston.
+  What did we do in Houston that we could repeat?
+
+Eight away games give us a place to start. I'd compare clips of turnovers
+in similar areas and game situations, including counters we stopped.
+How many players were behind the ball? Who pressured the ball carrier
+and who covered the first forward pass? After working through the clips
+with the coaches, I'd track the share of turnovers that led to an opponent
+entering our box.
 
 ## Match preparation and lineup selection
 
@@ -54,14 +55,14 @@ We can't isolate the impact of swapping one player.
 
 ## Recruitment and roster construction
 
-Would I spend our next dollar on a defender? If quality defenders are
-scarce, a striker might offer a bigger improvement over the incumbent
-for the same money. Which would lead to a bigger impact on our team's strength?
+Would I spend our next dollar on a defender? I'd ask scouts to identify
+players who fit the roles we saw on video. If defenders who fit those
+roles are scarce, the same budget might buy a bigger upgrade at striker.
 
-I'd ask scouts which players fit the roles we identified on video. Longer
-term, I'd build a separate player model using OBV alongside off-ball
-contributions, projected minutes and development. Integrating that into our team strength model would be the dream, to where we can test and evaluate different acquisition and development scenarios. I'd also compare the expected
-improvement over our current options with salary and acquisition costs.
+To compare those options, I'd build a player model that accounts for OBV,
+off-ball contributions, projected minutes and development. I'd estimate
+whose minutes each signing would take, then compare the projected change
+in team strength with salary and acquisition costs.
 
 ## Implementation and maintenance
 
@@ -95,12 +96,13 @@ tracking experiments and model versions, and Grafana for monitoring.
 Our club's npxG difference improved from −1.06 to −0.40 per game between halves
 of 2026, while our average pre-match rating slipped from −0.58 to −0.67.
 I'd test a dynamic model across more seasons to see if it responds sooner.
-Downweighting older matches hurt our 2025 forecasts in initial findings.
+Giving older matches less weight hurt our forecasts in 2025.
 
 I'd also separate chance creation from finishing and shot prevention from
-goalkeeping. In this vein, breaking out the components that make up offense and defense for further interpretability would be quite valuable. For congested stretches of the schedule, I'd work with the
-performance staff to bring availability, recovery and workload into
-lineup planning and ideally integrate that into our game forecasts.
+goalkeeping. That would help the staff decide which phases of play to
+review. During busy stretches of the schedule, I'd work with performance
+staff to test whether availability, recovery and workload improve our
+forecasts before lineups are announced.
 
 ## Proposed SQL tables
 
