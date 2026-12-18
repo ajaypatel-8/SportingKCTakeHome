@@ -1,14 +1,5 @@
 # MLS team strength
 
-[Download the dashboard (ZIP, 2.5 MB)](https://github.com/ajaypatel-8/SportingKCTakeHome/raw/refs/heads/main/presentation/SportingKC.zip)
-
-Unzip the file and open `SportingKC.html` in a browser. It works offline.
-Try comparing Sporting KC and St. Louis City, then switch to Match Simulator
-to see how playing at home changes the forecast.
-
-The public version leaves out match replays, match-level trends and the
-video review table to keep the supplied match data private.
-
 I chose Option 3 of the take-home assessment. I wanted to estimate each
 MLS team's underlying strength and see how well those ratings could
 predict future match results.
@@ -19,10 +10,9 @@ wanted to see how much uncertainty there was in each team's rating and
 let teams with only a few matches draw on what I'd learned about the
 rest of the league.
 
-This repo includes my code, exploratory notebooks and a
-[proposed workflow for Sporting KC](docs/club_workflow.md).
+[Model decisions and limitations](docs/decisions.md) · [Research](docs/research.md) · [Club workflow](docs/club_workflow.md) · [Reproduce the results](#reproduce-the-results)
 
-**How good is Sporting KC?**
+## How good is Sporting KC?
 
 I rate a team by how many goals I'd expect it to score minus how many I'd
 expect it to concede against an average MLS opponent on neutral ground.
@@ -56,9 +46,10 @@ probabilistic forecasts.
 | Add the starting lineups (M5) | 1.04257 |
 | Closing betting market | 1.01796 |
 
-I chose M4 for team ratings because it was competitive with Elo and
-separates attack from defense. It underestimated draws in 2026, predicting
-117 across the season when there were 130.
+I dropped M3 because giving recent games more weight hurt 2025 forecasts
+at all three decay rates I tested. I chose M4 for team ratings because it
+was competitive with Elo and separates attack from defense. It underestimated
+draws in 2026, predicting 117 across the season when there were 130.
 
 **Did stronger teams perform better?** I sorted matches by the home team's
 pre-match rating minus the away team's and split them into five groups of
@@ -70,15 +61,34 @@ I also checked how closely the predicted margins matched the results.
 M4 projected home margins of −0.23 and +0.93 goals per match in the two
 outer groups. In the middle group, it projected +0.34 and we saw +0.56.
 
-I'd use M5 as a matchday update once both teams announce their starting eleven. One assumption here is that recorded lineups were available before kickoff, which may not always be the case.
-Closing odds gave better forecasts and may reflect later information that isn't explicitly available to us in the given datasets. The team rankings I estimated from those odds agreed closely with M4
-(Spearman correlation 0.92). Both ranked Sporting KC last.
+I'd use M5 as a matchday update once both teams announce their starting
+lineups. I assumed the recorded starters were known before kickoff.
 
-[Model decisions and limitations](docs/decisions.md) · [Research](docs/research.md) · [Club workflow](docs/club_workflow.md)
+Closing odds gave better forecasts and may reflect later information.
+The season-long rankings I estimated from those odds agreed closely with
+M4's end-of-season rankings (Spearman correlation 0.92). Both ranked
+Sporting KC last.
+
+## Dashboard
+
+I built this dashboard to bring the results of this work together and make
+them accessible to others across the club. It's not perfect by any means,
+but it's an example of what an internal analytics tool at Sporting KC could
+look like and how different departments might use our models.
+
+[Download the dashboard (ZIP, 2.5 MB)](https://github.com/ajaypatel-8/SportingKCTakeHome/raw/refs/heads/main/presentation/SportingKC.zip)
+
+Unzip the file and open `SportingKC.html` in a browser. It works offline.
+Try comparing Sporting KC and St. Louis City, then switch to Match Simulator
+to see how playing at home changes the forecast.
+
+The public version leaves out match replays, match-level trends and the
+video review table to keep the supplied match data private.
 
 ## Reproduce the results
 
-Use Python 3.12 and uv. Put the six supplied `sb_*.csv` files in
+You'll need Python 3.12, uv and the original data pack to rebuild the
+results and full dashboard. Put the six supplied `sb_*.csv` files in
 `data/raw/statsbomb/` and the two `sk_*.csv` files in `data/raw/skillcorner/`.
 The audit checks all eight files. The models use StatsBomb data.
 
@@ -105,23 +115,18 @@ Use `outputs/validation_2026/review/` when present, otherwise
 `outputs/validation_2026/`. The final ratings in `outputs/ratings/` use
 all 1,513 matches. I never use those end-of-season ratings to score earlier games.
 
-For the market comparison, save [Football-Data's USA CSV](https://www.football-data.co.uk/new/USA.csv)
+**Optional market comparison.** Save [Football-Data's USA CSV](https://www.football-data.co.uk/new/USA.csv)
 as `data/raw/market/USA.csv` and run `uv run python scripts/compare_market.py`.
 Odds only enter this comparison.
 
-After fitting the ratings and running both exploration scripts above, build the
-full dashboard with `uv run python scripts/build_dashboard.py`.
-Open `outputs/SportingKC.html` in a browser.
-The league overview includes market ranks and points if you've run the market
-comparison. Club Comparison uses paired M4 draws to estimate how likely
-one club is to be stronger than another. The Match Simulator precomputes
-all 435 pairings at three venues using the final M4 fit. Match replays
-show the original 2026 forecasts before and after accounting for lineups.
-Team Analysis splits attacking and defensive gaps into shot volume and chance
-quality. Filter matches by venue, formation or season half. The opponent
-benchmark uses the full season for retrospective review only.
-Model Performance compares 2026 forecast scores, calibration and observed
-goal differences across five groups of pre-match rating gaps.
+**Full dashboard.** Run `uv run python scripts/build_dashboard.py` and open
+`outputs/SportingKC.html` in a browser. Run the market comparison first
+to include market ranks, points and closing odds scores.
+
+The full version adds 2026 match replays to Match Simulator. Team Analysis
+also includes match trends and video review filters. Replays use the original
+pre-match forecasts. The opponent benchmarks in Team Analysis use the
+full season for retrospective review.
 
 ### Where to look
 

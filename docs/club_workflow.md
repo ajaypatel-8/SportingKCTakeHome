@@ -16,15 +16,19 @@ On the road, we still allowed nearly two per game.
 | Away | 1.91 | 1.95 |
 
 Our last eight away opponents averaged 1.44 npxG at home against everyone
-else. I'd ask our video analysts and analysis staff to pull clips of their box entries against us after turnovers, or do this myself with the proper tooling.
+else. I'd start by pulling clips of their box entries after we lost possession.
 
 I'd [compare both St. Louis games](../notebooks/17_skc.ipynb). We conceded
-0.99 transition xG away in July and none at home in August. Minnesota went
-the other way, from 0.07 at home to 0.92 away. I'd ask the coaches how
+0.99 transition xG away in July and none at home in August. Against Minnesota
+we played at home first, but again conceded more transition xG on the road
+(0.92 vs. 0.07). I'd ask the coaches how
 many players they wanted behind the ball. Who covered the first forward
 pass when we lost possession? Was there something identifiable in our tactics causing this?
 
-Of course, I'd want to validate our findings here in a larger sample of data. But this would be a great starting point.
+I'd also look at turnovers where we stopped the attack. If we consistently
+left the first pass open, I'd work with the coaches on who should cover it
+and track how often opponents reached our box after turnovers in the next
+few away games.
 
 ## Match preparation and lineup selection
 
