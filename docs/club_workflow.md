@@ -1,7 +1,7 @@
 # How I'd use this at Sporting KC
 
 At the end of 2026, my team strength model (M4) ranked us 30th overall,
-23rd in attack and 30th in defense. I'd start our weekly review by asking
+23rd in attack and 30th in defense. I'd start our weekly review by looking into
 why our defense improved at home while we still allowed nearly two
 non-penalty expected goals (npxG) per match on the road.
 
@@ -24,7 +24,7 @@ opponents we faced twice in that stretch.
 
 - **FC Dallas** created 1.02 transition xG in Dallas and none in Kansas City.
 - **Houston Dynamo** created 0.62 in Kansas City and none in Houston.
-  What did we do in Houston that we could repeat?
+  What did we do in Houston and Kansas City that we could repeat? What changed?
 
 Eight away games give us a place to start. I'd compare clips of turnovers
 in similar areas and game situations, including counters we stopped.
@@ -47,7 +47,7 @@ For our visit to LA Galaxy on March 15, 2026, I used data through March 14.
 LA was still the favorite. Holding M5 fixed, the two lineups together
 raised our win probability by 4.6 percentage points. We won 2–1, but I'd
 put more weight on the modest improvement in log loss across
-[all 510 matches](../notebooks/13_validation_2026.ipynb), from 1.0476 to 1.0426.
+[all 510 matches](../notebooks/13_validation_2026.ipynb), from 1.0476 to 1.0426 to show the effectiveness of this approach in a larger sample.
 
 M5 compares each XI's historical On-Ball Value (OBV) with recent lineups.
 For the usual lineup forecast, I set that gap to zero for both clubs.
@@ -55,7 +55,7 @@ We can't isolate the impact of swapping one player.
 
 ## Recruitment and roster construction
 
-Would I spend our next dollar on a defender? I'd ask scouts to identify
+Would I spend our next dollar on a defender? I'd ask scouts and analysts to identify
 players who fit the roles we saw on video. If defenders who fit those
 roles are scarce, the same budget might buy a bigger upgrade at striker.
 
