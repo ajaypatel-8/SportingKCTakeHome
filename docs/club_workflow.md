@@ -29,9 +29,9 @@ opponents we faced twice in that stretch.
 Eight away games give us a place to start. I'd compare clips of turnovers
 in similar areas and game situations, including counters we stopped.
 How many players were behind the ball? Who pressured the ball carrier
-and who covered the first forward pass? After working through the clips
-with the coaches, I'd track the share of turnovers that led to an opponent
-entering our box.
+and who covered the first forward pass?
+
+Over the next few games, I'd propose tagging turnovers on video (or if we have the data already) and tracking how often opponents enter our box within 10 seconds of winning the ball. I'd compare home and away games, accounting for where we lost the ball and whether we were ahead, tied or behind.
 
 ## Match preparation and lineup selection
 
@@ -46,12 +46,13 @@ For our visit to LA Galaxy on March 15, 2026, I used data through March 14.
 
 LA was still the favorite. Holding M5 fixed, the two lineups together
 raised our win probability by 4.6 percentage points. We won 2–1, but I'd
-put more weight on the modest improvement in log loss across
-[all 510 matches](../notebooks/04_validation_and_ratings/13_validation_2026.ipynb), from 1.0476 to 1.0426 to show the effectiveness of this approach in a larger sample.
+put more weight on how the forecasts held up across
+[all 510 matches](../notebooks/04_validation_and_ratings/13_validation_2026.ipynb).
+Adding the starters brought log loss down from 1.0476 to 1.0426.
+That's promising, but I'd want to see how well that small edge holds up
+over another season.
 
-M5 compares each XI's historical On-Ball Value (OBV) with recent lineups.
-For the usual lineup forecast, I set that gap to zero for both clubs.
-We can't isolate the impact of swapping one player.
+M5 compares each XI's historical On-Ball Value (OBV) with recent lineups. For the usual lineup forecast, I set that gap to zero for both clubs. We could also simulate individual lineup changes to estimate how a player's inclusion might affect our forecast. This would serve as a proxy for their impact, with the caveat that we don't explicitly account for tactical fit, player interactions or off-ball contributions.
 
 ## Recruitment and roster construction
 

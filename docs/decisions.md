@@ -216,7 +216,10 @@ across 89 dates without further feature or prior changes.
 - **M4 underestimated draws** (117 expected, 130 observed). Most of the
   shortfall came from draws of 2–2 or higher (40 vs. 58).
 - **M5 improved on M4** (−0.00505, SE 0.00259). I'd use it once both
-  lineups are known. The change can't isolate a single player's impact.
+  lineups are known. I could also swap one starter and hold everything
+  else fixed to see how the forecast changes. I'd use that as a rough
+  comparison of the two players. M5 doesn't account for how well each
+  fits the tactics or plays alongside the other ten starters.
 
 I checked calibration in 10-percentage-point bins. In the 128 matches
 where M4 gave the home team a 50–60% chance of winning, the average

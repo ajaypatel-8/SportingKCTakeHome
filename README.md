@@ -98,9 +98,6 @@ results and full dashboard. Put the six supplied `sb_*.csv` files in
 `data/raw/statsbomb/` and the two `sk_*.csv` files in `data/raw/skillcorner/`.
 The audit checks all eight files. The models use StatsBomb data.
 
-This is purely a debugging note but PyTensor uses a C++ compiler for the Bayesian fits. If you hit a compiler
-error on a Mac, check that your Xcode Command Line Tools and macOS SDK are compatible.
-
 From the repo root, run the following in order. The first script prepares
 the development data, league baseline, Elo and prior checks. The daily
 Bayesian fits take the most time. Rerun an interrupted validation command
@@ -117,6 +114,14 @@ uv run python scripts/validation/validate_2026.py --review
 uv run python scripts/analysis/fit_ratings.py
 uv run python scripts/analysis/explore_defense.py
 uv run python scripts/analysis/explore_skc.py
+```
+
+**A quick note for Mac users.** I ran into a compiler error fitting the
+Bayesian models because my Xcode Command Line Tools and the default macOS
+SDK were out of sync it seemed. I had SDK 26.5 installed, so I ran the following in the same terminal before retrying the fit. Not sure if this is a consistent issue but wanted to note.
+
+```bash
+export SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk
 ```
 
 The review step refits flagged dates with stricter sampling settings.
